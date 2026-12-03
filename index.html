@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบสมัครสมาชิกชมรม - Mobile Web Application</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800;900&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="mode-mobile">
+
+  <!-- แถบแจ้งเตือน Prototype ชัดเจนตามข้อกำหนด (ห้ามแสดงว่าบันทึกสำเร็จจริงหากยังไม่มี Backend) -->
+  <div class="prototype-banner">
+    <span class="prototype-badge">PROTOTYPE</span>
+    <span><strong>โหมดจำลองข้อมูล (Frontend Prototype):</strong> การทำงานทั้งหมดบันทึกในหน่วยความจำเบราว์เซอร์ชั่วคราว ยังไม่มีการเชื่อมต่อ Backend / ฐานข้อมูลจริง</span>
+  </div>
+
+  <!-- แถบสลับมุมมองหน้าจอสำหรับ Desktop (ช่วยผู้ตรวจประเมินทดสอบ Mobile vs Responsive) -->
+  <div class="view-mode-toolbar">
+    <span>📱 จำลองการทดสอบอุปกรณ์ (Device View)</span>
+    <div class="view-mode-buttons">
+      <button id="btn-mode-mobile" class="view-mode-btn active">กรอบมือถือ (Mobile 440px)</button>
+      <button id="btn-mode-responsive" class="view-mode-btn">ขยายเต็มจอ (Responsive)</button>
+    </div>
+  </div>
+
+  <!-- โครงสร้างแอปพลิเคชันหลัก (App Container) -->
+  <div class="app-container">
+
+    <!-- แถบสลับสิทธิ์การทดสอบแบบเร็ว (Quick Role Switcher & Debug Bar) -->
+    <div id="demo-role-bar" class="demo-role-bar">
+      <div>
+        <span style="color: var(--text-muted); font-size: 11px;">ผู้ใช้ปัจจุบัน:</span>
+        <span id="user-role-pill" class="role-info-pill">-</span>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button id="btn-switch-role" class="role-switch-btn" title="สลับระหว่าง นักเรียน กับ ผู้ดูแล">🔄 สลับสิทธิ์</button>
+        <button id="btn-reset-mock-data" class="role-switch-btn" title="รีเซ็ตข้อมูลจำลองทั้งหมด">↺ รีเซ็ตข้อมูล</button>
+        <button id="btn-logout-tool" class="role-switch-btn" style="color: var(--accent-red);" title="ออกจากระบบ">ออก</button>
+      </div>
+    </div>
+
+    <!-- ส่วนหัวระบบ (App Header) -->
+    <header id="main-app-header" class="app-header">
+      <div class="app-header-left">
+        <svg class="school-logo-svg" viewBox="0 0 24 24">
+          <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z"/>
+        </svg>
+        <span class="app-header-title">ระบบสมัครสมาชิกชมรม</span>
+      </div>
+      <div class="app-header-right">
+        <button id="btn-header-notifs" class="btn-back" style="position: relative;" title="การแจ้งเตือน">
+          <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24">
+            <path d="M12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22ZM18 16V11C18 7.93 16.37 5.36 13.5 4.68V4C13.5 3.17 12.83 2.5 12 2.5C11.17 2.5 10.5 3.17 10.5 4V4.68C7.64 5.36 6 7.92 6 11V16L4 18V19H20V18L18 16Z"/>
+          </svg>
+          <span id="notif-badge-count" class="nav-badge-dot" style="display: none; top: -2px; right: -2px;">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         1. หน้าเริ่มต้นระบบ (Screen 1: Welcome Screen ตามภาพที่ผู้ใช้กำหนด)
+         แสดงชื่อระบบและปุ่มเข้าสู่ระบบหรือสมัครสมาชิกใหม่
+         ==================================================================== -->
+    <section id="screen-welcome" class="screen-view active screen-welcome">
+      <!-- คลื่นพื้นหลังอินทรีย์พรีเมียม (Layered Depth Waves with Gradients & Shadows) -->
+      <div class="welcome-decor-container">
+        <svg class="welcome-decor-svg" viewBox="0 0 360 640" preserveAspectRatio="none">
+          <defs>
+            <!-- ไล่เฉดสีคลื่นด้านบนซ้าย (Coral Red Gradient) -->
+            <linearGradient id="gradTopCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF6B6B" />
+              <stop offset="60%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+
+            <!-- ไล่เฉดสีชมพูอ่อนบนขวา (Blush Pink Gradient) -->
+            <linearGradient id="gradTopPink" x1="0%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stop-color="#FFF5F7" />
+              <stop offset="50%" stop-color="#FEE9EC" />
+              <stop offset="100%" stop-color="#FDD7DC" />
+            </linearGradient>
+
+            <!-- ไล่เฉดสีดำเทาเข้มล่างซ้าย (Midnight Slate Gradient) -->
+            <linearGradient id="gradBottomDark" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2D3436" />
+              <stop offset="100%" stop-color="#18191F" />
+            </linearGradient>
+
+            <!-- ไล่เฉดสีส้มแดงล่างขวา (Vibrant Sunset Coral) -->
+            <linearGradient id="gradBottomCoral" x1="0%" y1="50%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF6B6B" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+
+            <!-- ฟิลเตอร์เงาตกกระทบนุ่มนวล (Soft Depth Shadow) -->
+            <filter id="shadowTopWave" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#EE5253" flood-opacity="0.22" />
+            </filter>
+            <filter id="shadowBottomDark" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="4" dy="4" stdDeviation="12" flood-color="#000000" flood-opacity="0.18" />
+            </filter>
+            <filter id="shadowBottomCoral" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="-2" dy="-4" stdDeviation="10" flood-color="#EE5253" flood-opacity="0.25" />
+            </filter>
+          </defs>
+
+          <!-- ชั้นที่ 1: คลื่นสีชมพูอ่อนด้านบน -->
+          <path d="M0,0 L360,0 L360,160 C290,200 215,115 155,85 C105,55 35,115 0,140 Z" fill="url(#gradTopPink)" />
+
+          <!-- ชั้นที่ 2: คลื่นสีส้มแดงด้านบนซ้ายพร้อมมิติเงา -->
+          <path d="M0,0 L130,0 C130,40 115,80 92,112 C68,148 38,172 0,195 Z" fill="url(#gradTopCoral)" filter="url(#shadowTopWave)" />
+
+          <!-- ชั้นที่ 3: คลื่นสีชมพูอ่อนตกแต่งล่างขวา -->
+          <path d="M110,640 C170,575 265,565 360,595 L360,640 Z" fill="url(#gradTopPink)" />
+
+          <!-- ชั้นที่ 4: คลื่นสีดำเทาเข้มล่างซ้ายพร้อมมิติเงา -->
+          <path d="M0,490 C18,490 40,515 54,555 C68,595 85,622 122,640 L0,640 Z" fill="url(#gradBottomDark)" filter="url(#shadowBottomDark)" />
+
+          <!-- ชั้นที่ 5: คลื่นสีส้มแดงล่างขวาพร้อมมิติเงา -->
+          <path d="M150,640 C205,640 232,580 268,585 C308,590 338,612 360,570 L360,640 Z" fill="url(#gradBottomCoral)" filter="url(#shadowBottomCoral)" />
+        </svg>
+      </div>
+
+      <!-- เนื้อหาภายในหน้าเริ่มต้น -->
+      <div class="welcome-content-wrapper">
+        <!-- ชื่อระบบระดับพรีเมียม -->
+        <div class="welcome-header-area">
+          <div class="welcome-pill-tag">
+            <span class="pill-sparkle">✨</span>
+            <span>Club Activity System</span>
+          </div>
+          <h1 class="welcome-title-main">ระบบสมัครสมาชิก</h1>
+          <h2 class="welcome-title-sub">ชมรม</h2>
+          <p class="welcome-tagline">ค้นหาชมรมที่ชอบ • สมัครเข้าร่วม • ติดตามผลได้ทันที</p>
+        </div>
+
+        <!-- รูปคน 3 คนในกรอบ Glassmorphic Floating Disc -->
+        <div class="welcome-graphic-area">
+          <div class="welcome-avatar-disc">
+            <div class="welcome-avatar-glow"></div>
+            <svg class="welcome-icon-people" viewBox="0 0 160 130" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="gradAvatarCenter" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#2D3436" />
+                  <stop offset="100%" stop-color="#0F172A" />
+                </linearGradient>
+                <linearGradient id="gradAvatarBack" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#4B5563" />
+                  <stop offset="100%" stop-color="#1E293B" />
+                </linearGradient>
+              </defs>
+
+              <!-- คนด้านซ้าย (ข้างหลัง) -->
+              <circle cx="50" cy="42" r="15" fill="url(#gradAvatarBack)" />
+              <path d="M22,96 C22,76 36,66 50,66 C57,66 63,68 68,72 C62,79 58,88 58,98 L22,98 C22,97 22,96 22,96 Z" fill="url(#gradAvatarBack)" />
+
+              <!-- คนด้านขวา (ข้างหลัง) -->
+              <circle cx="110" cy="42" r="15" fill="url(#gradAvatarBack)" />
+              <path d="M138,96 C138,76 124,66 110,66 C103,66 97,68 92,72 C98,79 102,88 102,98 L138,98 C138,97 138,96 138,96 Z" fill="url(#gradAvatarBack)" />
+
+              <!-- คนตรงกลาง (Foreground - เด่นสง่า) -->
+              <circle cx="80" cy="50" r="17" fill="url(#gradAvatarCenter)" />
+              <path d="M48,116 C48,90 62,80 80,80 C98,80 112,90 112,116 L48,116 Z" fill="url(#gradAvatarCenter)" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- ปุ่มเข้าสู่ระบบ และ สมัครสมาชิก แบบพรีเมียม -->
+        <div class="welcome-actions-area">
+          <button type="button" id="btn-welcome-login" class="btn-welcome-solid">
+            <span>เข้าสู่ระบบ</span>
+            <svg class="btn-icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          </button>
+          <button type="button" id="btn-welcome-register" class="btn-welcome-outline">
+            <span>สมัครสมาชิก</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. หน้าเข้าสู่ระบบ (Screen 3: Login Screen ตามภาพที่ผู้ใช้กำหนด)
+         สำหรับกรอกอีเมลหรือรหัสนักเรียนและรหัสผ่านเพื่อเข้าใช้งาน
+         ==================================================================== -->
+    <section id="screen-login" class="screen-view screen-login-custom">
+      <!-- คลื่นตกแต่งด้านบน (Top Organic Waves) -->
+      <div class="login-top-decor">
+        <svg class="login-top-svg" viewBox="0 0 360 140" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradLoginTopPink" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFA8A8" stop-opacity="0.5" />
+              <stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.1" />
+            </linearGradient>
+            <linearGradient id="gradLoginTopCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="50%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowLoginTop" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#EE5253" flood-opacity="0.22" />
+            </filter>
+          </defs>
+          <!-- คลื่นสีชมพูอ่อนด้านบน -->
+          <path d="M0,0 L360,0 L360,110 C290,135 210,80 140,65 C85,50 30,95 0,115 Z" fill="url(#gradLoginTopPink)" />
+          <!-- คลื่นสีส้มแดงด้านบนซ้ายพร้อมมิติเงา -->
+          <path d="M0,0 L125,0 C125,35 110,70 88,98 C65,128 35,140 0,140 Z" fill="url(#gradLoginTopCoral)" filter="url(#shadowLoginTop)" />
+        </svg>
+
+        <!-- ปุ่มย้อนกลับ Frosted Glass สวยงาม -->
+        <button type="button" id="btn-back-to-welcome" class="login-back-btn" title="กลับหน้าเริ่มต้น">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- เนื้อหาหลักตรงกลาง -->
+      <div class="login-content-wrapper">
+        <!-- มงกุฎสีทองลอยตัว (Golden Crown with Ambient Glow) -->
+        <div class="login-crown-area">
+          <div class="login-crown-glow"></div>
+          <svg class="login-crown-svg" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gradCrown" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFD13B" />
+                <stop offset="45%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#D97706" />
+              </linearGradient>
+              <linearGradient id="gradCrownJewel" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFBEB" />
+                <stop offset="60%" stop-color="#FBBF24" />
+                <stop offset="100%" stop-color="#F59E0B" />
+              </linearGradient>
+              <filter id="shadowCrown" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#D97706" flood-opacity="0.32" />
+              </filter>
+            </defs>
+            <!-- ตัวมงกุฎ 3 ยอด -->
+            <path d="M18,62 L10,29 L35,43 L50,15 L65,43 L90,29 L82,62 C65,58 35,58 18,62 Z" fill="url(#gradCrown)" filter="url(#shadowCrown)" />
+            <!-- เม็ดกลมประดับยอดมงกุฎ 3 จุด -->
+            <circle cx="10" cy="27" r="4.5" fill="url(#gradCrownJewel)" />
+            <circle cx="50" cy="13" r="5.5" fill="url(#gradCrownJewel)" />
+            <circle cx="90" cy="27" r="4.5" fill="url(#gradCrownJewel)" />
+            <!-- ขอบล่างมงกุฎประกายแสง -->
+            <path d="M18,62 C35,58 65,58 82,62 C65,65 35,65 18,62 Z" fill="#D97706" opacity="0.6" />
+          </svg>
+        </div>
+
+        <!-- ชื่อระบบระดับพรีเมียม -->
+        <div class="login-header-area">
+          <h1 class="login-title-main">ระบบสมัครสมาชิก</h1>
+          <h2 class="login-title-sub">ชมรม</h2>
+        </div>
+
+        <!-- ฟอร์มเข้าสู่ระบบ 2 ช่องทรง Pill ตามรูป -->
+        <form id="form-login" class="login-form-body" action="php/process-form.php" method="POST" novalidate>
+          <input type="hidden" name="form_type" value="login">
+          <!-- ช่อง 1: อีเมล หรือรหัสนักเรียน -->
+          <div class="login-input-group">
+            <span class="login-input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <input type="text" id="login-identifier" name="identifier" class="login-input-pill" placeholder="อีเมล หรือรหัสนักเรียน" autocomplete="username">
+            <button type="button" class="login-input-action-btn" id="toggle-login-id" title="สลับการมองเห็น/คำแนะนำ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+            <div id="login-id-error" class="login-error-text"></div>
+          </div>
+
+          <!-- ช่อง 2: รหัสผ่าน พร้อมปุ่มเปิด/ปิดตา -->
+          <div class="login-input-group">
+            <span class="login-input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input type="password" id="login-password" name="password" class="login-input-pill" placeholder="รหัสผ่าน" autocomplete="current-password">
+            <button type="button" class="login-pw-toggle" id="toggle-login-pass" title="แสดง/ซ่อนรหัสผ่าน">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+            <div id="login-pw-error" class="login-error-text"></div>
+          </div>
+
+          <!-- ปุ่มเข้าสู่ระบบสีแดงสดใสทรง Pill -->
+          <button type="submit" class="btn-login-submit" id="btn-login-submit">
+            <span>เข้าสู่ระบบ</span>
+            <svg class="btn-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+
+          <!-- ลิงก์: ลืมรหัสผ่าน? -->
+          <div class="login-forgot-row">
+            <a href="#" id="link-forgot-password" class="login-forgot-link">ลืมรหัสผ่าน?</a>
+          </div>
+
+          <!-- เส้นคั่น: หรือ -->
+          <div class="login-divider-row">
+            <div class="login-divider-line"></div>
+            <span class="login-divider-text">หรือ</span>
+            <div class="login-divider-line"></div>
+          </div>
+
+          <!-- ปุ่มเข้าสู่ระบบด้วย Google -->
+          <button type="button" class="btn-google-login" id="btn-google-login">
+            <svg class="google-logo-svg" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+            </svg>
+            <span>เข้าสู่ระบบด้วย Google</span>
+          </button>
+
+          <!-- แถบทดสอบบัญชีด่วนสำหรับผู้ทดสอบ & ลิงก์สมัครสมาชิก -->
+          <div class="login-quick-demo-row">
+            <button type="button" id="btn-quick-login-student" class="btn-demo-chip" title="ทดสอบเข้าด้วยบัญชีนักเรียน (สมชาย)">
+              👤 นร. สมชาย
+            </button>
+            <button type="button" id="btn-quick-login-admin" class="btn-demo-chip admin" title="ทดสอบเข้าด้วยบัญชีครูที่ปรึกษา (อ.วิชัย)">
+              🛡️ ครูวิชัย
+            </button>
+            <a href="#" id="link-to-register" class="btn-demo-chip register" title="ไปหน้าสมัครสมาชิกใหม่">
+              ✍️ สมัครสมาชิก
+            </a>
+          </div>
+        </form>
+      </div>
+
+      <!-- คลื่นตกแต่งด้านล่าง (Dark Charcoal & Coral Waves with Layered Depth) -->
+      <div class="login-bottom-decor">
+        <svg class="login-bottom-svg" viewBox="0 0 360 85" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradLoginBottomDark" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2D3436" />
+              <stop offset="100%" stop-color="#18191F" />
+            </linearGradient>
+            <linearGradient id="gradLoginBottomCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF6B6B" />
+              <stop offset="50%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <linearGradient id="gradLoginBottomPink" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFA8A8" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.1" />
+            </linearGradient>
+            <filter id="shadowLoginDark" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="2" dy="2" stdDeviation="6" flood-color="#000000" flood-opacity="0.2" />
+            </filter>
+            <filter id="shadowLoginCoral" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="-2" dy="-3" stdDeviation="6" flood-color="#EE5253" flood-opacity="0.25" />
+            </filter>
+          </defs>
+          <!-- คลื่นสีชมพูบางเบารองพื้นล่างขวา -->
+          <path d="M120,85 C170,55 240,48 360,60 L360,85 Z" fill="url(#gradLoginBottomPink)" />
+          <!-- คลื่นสีดำเทาเข้มล่างซ้าย -->
+          <path d="M0,28 C20,28 42,48 54,66 C66,78 78,83 105,85 L0,85 Z" fill="url(#gradLoginBottomDark)" filter="url(#shadowLoginDark)" />
+          <!-- คลื่นสีส้มแดงล่างขวา -->
+          <path d="M145,85 C195,85 220,52 258,56 C295,60 328,70 360,42 L360,85 Z" fill="url(#gradLoginBottomCoral)" filter="url(#shadowLoginCoral)" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         2. หน้าสมัครสมาชิก (Screen 2: Register Screen ตามภาพที่ผู้ใช้กำหนด)
+         สำหรับกรอกข้อมูลส่วนตัวเพื่อสร้างบัญชีผู้ใช้งาน
+         ==================================================================== -->
+    <section id="screen-register" class="screen-view screen-register-custom">
+      <!-- ส่วนหัวสีแดงพร้อมคลื่นโค้งมิติเงาพรีเมียม (Vibrant Sunset Curved Header) -->
+      <div class="reg-header-wrapper">
+        <svg class="reg-header-svg" viewBox="0 0 360 135" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradRegHeaderBack" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFA8A8" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.15" />
+            </linearGradient>
+            <linearGradient id="gradRegHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="45%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowRegHeader" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#E63946" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <!-- คลื่นสีชมพูละมุนรองพื้นด้านหลัง -->
+          <path d="M0,0 L360,0 L360,105 C285,118 205,98 135,112 C68,124 25,135 0,135 Z" fill="url(#gradRegHeaderBack)" />
+          <!-- คลื่นหลักสีแดงสดใสตามภาพต้นแบบ -->
+          <path d="M0,0 L360,0 L360,92 C290,104 210,84 140,96 C72,106 32,122 0,126 Z" fill="url(#gradRegHeader)" filter="url(#shadowRegHeader)" />
+        </svg>
+
+        <div class="reg-header-content">
+          <button type="button" id="btn-back-to-login" class="reg-back-btn" title="กลับไปหน้าเข้าสู่ระบบ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <span class="reg-header-title">เข้าสู่ระบบ</span>
+        </div>
+      </div>
+
+      <!-- ส่วนรูปอัปโหลดโปรไฟล์ (Avatar Floating Disc with Vibrant Glow & Red + Badge) -->
+      <div class="reg-avatar-area">
+        <div class="reg-avatar-ambient-glow"></div>
+        <div class="reg-avatar-circle" id="reg-avatar-picker" title="คลิกเพื่อเลือกรูปโปรไฟล์จำลอง">
+          <img id="reg-avatar-preview" class="reg-avatar-img-preview" alt="รูปโปรไฟล์">
+          <svg class="reg-avatar-icon" id="reg-avatar-default-icon" viewBox="0 0 24 24">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <div class="reg-avatar-plus-badge" title="อัปโหลดรูปโปรไฟล์">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </div>
+        </div>
+        <input type="file" id="reg-avatar-file-input" accept="image/*" style="display: none;">
+      </div>
+
+      <!-- แบบฟอร์ม 5 ช่องทรง Pill ตามรูป พร้อมไอคอนด้านซ้ายและแสงโฟกัส -->
+      <form id="form-register" class="reg-form-body" action="php/process-form.php" method="POST" novalidate>
+        <input type="hidden" name="form_type" value="register">
+        <!-- 1. ชื่อ - สกุล -->
+        <div class="reg-input-group">
+          <span class="reg-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <input type="text" id="reg-name" name="name" class="reg-input-pill has-left-icon" placeholder="ชื่อ - สกุล" autocomplete="name">
+          <div id="reg-name-error" class="reg-error-text"></div>
+        </div>
+
+        <!-- 2. รหัสนักเรียน - นักศึกษา -->
+        <div class="reg-input-group">
+          <span class="reg-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="7" y1="8" x2="11" y2="8"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="7" y1="16" x2="13" y2="16"></line>
+            </svg>
+          </span>
+          <input type="text" id="reg-student-id" name="student_id" class="reg-input-pill has-left-icon" placeholder="รหัสนักเรียน - นักศึกษา">
+          <div id="reg-student-id-error" class="reg-error-text"></div>
+        </div>
+
+        <!-- 3. อีเมล -->
+        <div class="reg-input-group">
+          <span class="reg-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </span>
+          <input type="email" id="reg-email" name="email" class="reg-input-pill has-left-icon" placeholder="อีเมล" autocomplete="email">
+          <div id="reg-email-error" class="reg-error-text"></div>
+        </div>
+
+        <!-- 4. รหัสผ่าน + ปุ่มเปิด/ปิดตา -->
+        <div class="reg-input-group">
+          <span class="reg-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <input type="password" id="reg-password" name="password" class="reg-input-pill has-left-icon has-toggle" placeholder="รหัสผ่าน" autocomplete="new-password">
+          <button type="button" class="reg-pw-toggle" id="toggle-reg-pass" title="แสดง/ซ่อนรหัสผ่าน">
+            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+          <div id="reg-password-error" class="reg-error-text"></div>
+        </div>
+
+        <!-- 5. ยืนยันรหัสผ่าน + ปุ่มเปิด/ปิดตา -->
+        <div class="reg-input-group">
+          <span class="reg-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </span>
+          <input type="password" id="reg-confirm-password" name="confirm_password" class="reg-input-pill has-left-icon has-toggle" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password">
+          <button type="button" class="reg-pw-toggle" id="toggle-reg-confirm" title="แสดง/ซ่อนรหัสผ่าน">
+            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+          <div id="reg-confirm-error" class="reg-error-text"></div>
+        </div>
+
+        <!-- ปุ่มสมัครสมาชิกทรง Pill สดใสพรีเมียม -->
+        <button type="submit" class="btn-reg-submit" id="btn-submit-register">
+          <span>สมัครสมาชิก</span>
+          <svg class="btn-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- ลิงก์: มีบัญชีอยู่แล้ว? เข้าสู่ระบบ -->
+        <div class="reg-login-link-row">
+          <span>มีบัญชีอยู่แล้ว?</span>
+          <a href="#" id="link-to-login">เข้าสู่ระบบ</a>
+        </div>
+      </form>
+
+      <!-- คลื่นตกแต่งด้านล่าง (Dark Charcoal & Coral Waves with Layered Depth) -->
+      <div class="reg-bottom-decor">
+        <svg class="reg-bottom-svg" viewBox="0 0 360 85" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradRegBottomDark" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2D3436" />
+              <stop offset="100%" stop-color="#18191F" />
+            </linearGradient>
+            <linearGradient id="gradRegBottomCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF6B6B" />
+              <stop offset="50%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <linearGradient id="gradRegBottomPink" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFA8A8" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.1" />
+            </linearGradient>
+            <filter id="shadowRegDark" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="2" dy="2" stdDeviation="6" flood-color="#000000" flood-opacity="0.2" />
+            </filter>
+            <filter id="shadowRegCoral" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="-2" dy="-3" stdDeviation="6" flood-color="#EE5253" flood-opacity="0.25" />
+            </filter>
+          </defs>
+          <!-- คลื่นสีชมพูบางเบารองพื้นล่างขวา -->
+          <path d="M120,85 C170,55 240,48 360,60 L360,85 Z" fill="url(#gradRegBottomPink)" />
+          <!-- คลื่นสีดำเทาเข้มล่างซ้าย -->
+          <path d="M0,28 C20,28 42,48 54,66 C66,78 78,83 105,85 L0,85 Z" fill="url(#gradRegBottomDark)" filter="url(#shadowRegDark)" />
+          <!-- คลื่นสีส้มแดงล่างขวา -->
+          <path d="M145,85 C195,85 220,52 258,56 C295,60 328,70 360,42 L360,85 Z" fill="url(#gradRegBottomCoral)" filter="url(#shadowRegCoral)" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. หน้าหลักของระบบ (Screen 4: Home Screen ตามภาพที่ผู้ใช้กำหนด)
+         แสดงชมรมยอดนิยม กิจกรรมล่าสุด และข่าวสารของชมรม
+         ==================================================================== -->
+    <section id="screen-home" class="screen-view screen-home-custom">
+      <!-- ส่วนหัวด้านบนพร้อมคลื่นสีแดงและเมนู (Top Header with Red Curve & Hamburger) -->
+      <div class="home-header-area">
+        <svg class="home-header-svg" viewBox="0 0 360 90" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradHomeHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="50%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowHomeHeader" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#EE5253" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <!-- คลื่นสีแดงสดใสด้านบนซ้ายตรงตามรูป -->
+          <path d="M0,0 L200,0 C175,25 155,55 120,72 C80,90 35,92 0,90 Z" fill="url(#gradHomeHeader)" filter="url(#shadowHomeHeader)" />
+        </svg>
+
+        <div class="home-header-nav">
+          <!-- ปุ่มเมนู Hamburger สีขาวด้านบนซ้ายตรงตามรูป -->
+          <button type="button" id="btn-home-menu" class="home-hamburger-btn" title="เมนูหลัก">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- ปุ่มกระดิ่งแจ้งเตือนด้านบนขวาตรงตามรูป -->
+          <button type="button" id="btn-home-notif" class="home-notif-btn" title="การแจ้งเตือน">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+            </svg>
+            <span id="home-notif-dot" class="home-notif-badge-dot" style="display: none;"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- เนื้อหาภายในหน้าหลัก (Scrollable Body) -->
+      <div class="home-scroll-body">
+        <!-- แถบทักทายผู้ใช้งานปัจจุบัน -->
+        <div class="home-greeting-bar">
+          <div class="home-greeting-text">
+            <span class="home-greeting-hello">สวัสดี,</span>
+            <strong id="header-user-greeting" class="home-greeting-name">ผู้ใช้งาน</strong>
+          </div>
+          <span id="home-user-role-chip" class="home-role-chip">นักเรียน</span>
+        </div>
+
+        <!-- 1. แบนเนอร์ภาพหลัก (Hero Featured Banner) ตามภาพที่มีกรอบรูปภาพภูเขา -->
+        <div class="home-hero-banner" id="banner-hero-club">
+          <div class="hero-banner-content">
+            <span class="hero-banner-tag">🌟 ปีการศึกษา 2569</span>
+            <h3 class="hero-banner-title">เปิดรับสมัครสมาชิกชมรม</h3>
+            <p class="hero-banner-sub">ค้นพบความถนัด พัฒนาทักษะ และสร้างมิตรภาพใหม่ๆ</p>
+            <button type="button" class="hero-banner-cta" id="btn-hero-explore">
+              <span>สำรวจชมรมเลย</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+          <div class="hero-banner-art">
+            <svg class="hero-landscape-svg" viewBox="0 0 160 110">
+              <defs>
+                <linearGradient id="gradHeroSun" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFE066" />
+                  <stop offset="100%" stop-color="#FF922B" />
+                </linearGradient>
+                <linearGradient id="gradHeroMtn1" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#A5B4FC" />
+                  <stop offset="100%" stop-color="#6366F1" />
+                </linearGradient>
+                <linearGradient id="gradHeroMtn2" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#C7D2FE" />
+                  <stop offset="100%" stop-color="#818CF8" />
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="35" r="16" fill="url(#gradHeroSun)" opacity="0.9"/>
+              <polygon points="10,105 65,35 120,105" fill="url(#gradHeroMtn1)" opacity="0.85"/>
+              <polygon points="60,105 110,48 160,105" fill="url(#gradHeroMtn2)" opacity="0.7"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2. ส่วนชมรมยอดนิยม (Popular Clubs) -->
+        <div class="home-section">
+          <div class="home-section-header">
+            <h4 class="home-section-title">ชมรมยอดนิยม</h4>
+            <a href="#" class="home-see-all-link" id="link-see-all-popular">ดูทั้งหมด &gt;</a>
+          </div>
+
+          <!-- การ์ดชมรมยอดนิยม 3 ช่องตามรูป -->
+          <div class="home-popular-grid">
+            <!-- การ์ด 1: ชมรมกีฬา -->
+            <div class="popular-club-card" data-category="กีฬาและสุขภาพ" data-club-id="club-2" title="คลิกเพื่อดูชมรมกีฬา">
+              <div class="popular-icon-circle bg-yellow">
+                <svg viewBox="0 0 24 24" fill="#F59E0B">
+                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                </svg>
+              </div>
+              <span class="popular-card-label">ชมรมกีฬา</span>
+            </div>
+
+            <!-- การ์ด 2: ชมรมดนตรี -->
+            <div class="popular-club-card" data-category="ดนตรีและศิลปะ" data-club-id="club-1" title="คลิกเพื่อดูชมรมดนตรี">
+              <div class="popular-icon-circle bg-blue">
+                <svg viewBox="0 0 24 24" fill="#3B82F6">
+                  <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </svg>
+              </div>
+              <span class="popular-card-label">ชมรมดนตรี</span>
+            </div>
+
+            <!-- การ์ด 3: ชมรมศิลปะ -->
+            <div class="popular-club-card" data-category="ดนตรีและศิลปะ" data-club-id="club-4" title="คลิกเพื่อดูชมรมศิลปะ">
+              <div class="popular-icon-circle bg-purple">
+                <svg viewBox="0 0 24 24" fill="#8B5CF6">
+                  <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.22 19.46 10.57 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-4 8c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm4 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm4 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
+                </svg>
+              </div>
+              <span class="popular-card-label">ชมรมศิลปะ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ส่วนกิจกรรมล่าสุด (Recent Activities) -->
+        <div class="home-section">
+          <div class="home-section-header">
+            <h4 class="home-section-title">กิจกรรมล่าสุด</h4>
+            <a href="#" class="home-see-all-link" id="link-see-all-activities">ดูทั้งหมด &gt;</a>
+          </div>
+
+          <!-- การ์ดกิจกรรมแนวนอนตามรูป -->
+          <div class="home-activities-list">
+            <div class="activity-horizontal-card" data-club-id="club-1">
+              <div class="activity-card-thumb">
+                <svg viewBox="0 0 60 45" class="activity-thumb-svg">
+                  <rect width="60" height="45" rx="8" fill="#E0E7FF"/>
+                  <polygon points="5,40 28,15 45,40" fill="#818CF8" opacity="0.8"/>
+                  <polygon points="25,40 42,22 55,40" fill="#A5B4FC" opacity="0.9"/>
+                  <circle cx="48" cy="12" r="5" fill="#FBBF24"/>
+                </svg>
+              </div>
+              <div class="activity-card-info">
+                <span class="activity-badge-club">🎵 ชมรมดนตรีสากล</span>
+                <h5 class="activity-title">คอนเสิร์ตเปิดหมวกดนตรีในสวน</h5>
+                <p class="activity-meta">📅 พุธนี้ 15.30 น. • ลานกิจกรรมอเนกประสงค์</p>
+              </div>
+            </div>
+
+            <div class="activity-horizontal-card" data-club-id="club-2">
+              <div class="activity-card-thumb">
+                <svg viewBox="0 0 60 45" class="activity-thumb-svg">
+                  <rect width="60" height="45" rx="8" fill="#FEF3C7"/>
+                  <polygon points="5,40 30,18 50,40" fill="#F59E0B" opacity="0.8"/>
+                  <polygon points="28,40 44,24 55,40" fill="#FBBF24" opacity="0.9"/>
+                  <circle cx="15" cy="14" r="5" fill="#EF4444"/>
+                </svg>
+              </div>
+              <div class="activity-card-info">
+                <span class="activity-badge-club" style="color: #D97706; background: #FFFBEB;">🏀 ชมรมกีฬาบาสเกตบอล</span>
+                <h5 class="activity-title">เปิดคัดตัวนักกีฬาบาสเกตบอลทีมโรงเรียน</h5>
+                <p class="activity-meta">📅 ศุกร์นี้ 16.00 น. • โรงยิมเนเซียม 1</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. หน้ารายการชมรม (Screen 5: Club List Screen ตามภาพที่ผู้ใช้กำหนด)
+         แสดงรายชื่อชมรมทั้งหมด พร้อมช่องค้นหาชมรมที่สนใจ
+         ==================================================================== -->
+    <section id="screen-club-list" class="screen-view screen-club-list-custom">
+      <!-- ส่วนหัวด้านบนพร้อมคลื่นสีแดงและปุ่มย้อนกลับ (Top Header with Red Wave & Back Arrow) -->
+      <div class="club-list-header-area">
+        <svg class="club-list-header-svg" viewBox="0 0 360 85" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradClubListHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="50%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowClubListHeader" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#EE5253" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <!-- คลื่นสีแดงสดใสด้านบนซ้ายตรงตามรูป -->
+          <path d="M0,0 L180,0 C155,25 135,52 105,68 C70,82 30,85 0,85 Z" fill="url(#gradClubListHeader)" filter="url(#shadowClubListHeader)" />
+        </svg>
+
+        <div class="club-list-header-nav">
+          <!-- ปุ่มย้อนกลับสีขาวด้านบนซ้ายตรงตามรูป -->
+          <button type="button" id="btn-back-to-home" class="club-back-btn" title="กลับหน้าหลัก">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="club-list-header-title">รายการชมรม</h2>
+        </div>
+      </div>
+
+      <!-- ช่องค้นหาทรง Pill ตามรูป -->
+      <div class="club-list-search-wrapper">
+        <div class="club-search-pill-box">
+          <svg class="club-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-club-input" class="club-search-input" placeholder="ค้นหาชมรม..." autocomplete="off">
+        </div>
+
+        <!-- หมวดหมู่ฟิลเตอร์แบบเลื่อนได้ (Smooth Horizontal Scrollable Filter Chips) -->
+        <div class="filter-row">
+          <button class="filter-pill active" data-category="ทั้งหมด">ทั้งหมด</button>
+          <button class="filter-pill" data-category="กีฬาและสุขภาพ">กีฬา</button>
+          <button class="filter-pill" data-category="ดนตรีและศิลปะ">ดนตรี/ศิลปะ</button>
+          <button class="filter-pill" data-category="วิชาการและเทคโนโลยี">วิชาการ/เทคโนโลยี</button>
+          <button class="filter-pill" data-category="สื่อและดิจิทัล">สื่อและมีเดีย</button>
+          <button class="filter-pill" data-category="บำเพ็ญประโยชน์">จิตอาสา</button>
+        </div>
+      </div>
+
+      <!-- รายการการ์ดชมรมแบบ Stacked Cards แนวนอนตรงตามรูป -->
+      <div id="club-cards-container" class="club-cards-vertical-list">
+        <!-- Rendered by app.js: รูปภาพซ้าย + ข้อมูลขวา + ปุ่มแดงดูรายละเอียด -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. หน้ารายละเอียดชมรม (Screen 6: Club Detail ตามภาพที่ผู้ใช้กำหนด)
+         แสดงข้อมูลชมรม จำนวนสมาชิก คุณสมบัติ และช่วงเวลารับสมัคร
+         ==================================================================== -->
+    <section id="screen-club-detail" class="screen-view screen-club-detail-custom">
+      <!-- ส่วนหัวด้านบนพร้อมคลื่นสีแดงและปุ่มย้อนกลับ (Top Header with Red Wave & Back Arrow) -->
+      <div class="detail-header-area">
+        <svg class="detail-header-svg" viewBox="0 0 360 85" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradDetailHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="50%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowDetailHeader" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#EE5253" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <path d="M0,0 L180,0 C155,25 135,52 105,68 C70,82 30,85 0,85 Z" fill="url(#gradDetailHeader)" filter="url(#shadowDetailHeader)" />
+        </svg>
+
+        <div class="detail-header-nav">
+          <button type="button" id="btn-back-to-clubs" class="detail-back-btn" title="กลับไปหน้ารายการชมรม">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- เนื้อหาภายในหน้ารายละเอียดชมรม (Scrollable Container) -->
+      <div class="detail-scroll-body">
+        <!-- 1. แบนเนอร์ภาพหลัก (Hero Landscape Banner) ขนาดใหญ่พร้อมไอคอนชมรม -->
+        <div class="detail-hero-card">
+          <div class="detail-hero-art-box">
+            <svg class="detail-hero-mountain-svg" viewBox="0 0 320 160" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradDetailHeroMtn1" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#C7D2FE" />
+                  <stop offset="100%" stop-color="#818CF8" />
+                </linearGradient>
+                <linearGradient id="gradDetailHeroMtn2" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#E0E7FF" />
+                  <stop offset="100%" stop-color="#A5B4FC" />
+                </linearGradient>
+                <linearGradient id="gradDetailHeroSun" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FDE68A" />
+                  <stop offset="100%" stop-color="#F59E0B" />
+                </linearGradient>
+              </defs>
+              <!-- พระอาทิตย์กลมมน -->
+              <circle cx="235" cy="46" r="18" fill="url(#gradDetailHeroSun)" opacity="0.95"/>
+              <!-- ภูเขายอดหลัก 2 ยอดตรงตาม Wireframe -->
+              <polygon points="20,155 125,55 230,155" fill="url(#gradDetailHeroMtn1)" opacity="0.88"/>
+              <polygon points="120,155 215,70 300,155" fill="url(#gradDetailHeroMtn2)" opacity="0.8"/>
+            </svg>
+            <div id="detail-club-icon-badge" class="detail-hero-club-icon">🎵</div>
+          </div>
+        </div>
+
+        <!-- ชื่อชมรมและสโลแกนย่อ -->
+        <div class="detail-title-wrapper">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <h2 id="detail-club-name" class="detail-club-name">ชื่อชมรม</h2>
+            <div id="detail-club-status-container"></div>
+          </div>
+          <p id="detail-club-tagline" class="detail-club-tagline">ร่วมออกกำลังกายและสร้างสุขภาพที่ดี</p>
+        </div>
+
+        <!-- 2. การ์ดที่ 1: ข้อมูลสมาชิก คุณสมบัติ และช่วงเวลารับสมัคร (ตามรูปต้นแบบ) -->
+        <div class="detail-info-block-card">
+          <div class="detail-info-row">
+            <span class="detail-info-label">👥 สมาชิก/โควตา:</span>
+            <strong id="detail-club-quota" class="detail-info-value">-</strong>
+          </div>
+          <div class="detail-info-row">
+            <span class="detail-info-label">📅 ช่วงเวลารับสมัคร:</span>
+            <span id="detail-club-period" class="detail-info-value">-</span>
+          </div>
+          <div class="detail-info-row" style="align-items: flex-start;">
+            <span class="detail-info-label">📋 คุณสมบัติ:</span>
+            <span id="detail-club-qualifications" class="detail-info-value">-</span>
+          </div>
+        </div>
+
+        <!-- 3. ส่วนรายละเอียดชมรม (ตามรูปต้นแบบ) -->
+        <div class="detail-section-group">
+          <h4 class="detail-section-title">รายละเอียดชมรม</h4>
+          <div class="detail-desc-card">
+            <p id="detail-club-desc" class="detail-desc-text">คำอธิบายชมรม</p>
+            <div class="detail-activities-wrapper">
+              <h5 class="detail-act-heading">🎯 กิจกรรมหลักของชมรม:</h5>
+              <ul id="detail-club-activities" class="detail-act-list">
+                <!-- กิจกรรม Rendered by JS -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- แถบปุ่มล่างสุด: ปุ่มแดงทรง Pill "สมัครเข้าชมรม" (ตามรูปต้นแบบ) -->
+      <div class="detail-bottom-bar">
+        <button type="button" id="btn-go-to-apply" class="btn-detail-apply-pill">
+          สมัครเข้าชมรม
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         7. หน้าฟอร์มสมัครเข้าชมรม (Screen 7: Application Form ตามภาพที่ผู้ใช้กำหนด)
+         สำหรับกรอกข้อมูลเพิ่มเติมและยืนยันการสมัครเข้าชมรม
+         ==================================================================== -->
+    <section id="screen-apply-form" class="screen-view screen-apply-form-custom">
+      <!-- คลื่นตกแต่งด้านบนสีแดงสดใส พร้อมปุ่มย้อนกลับและหัวข้อ (Top Header Wave & Back Button) -->
+      <div class="apply-header-wrapper">
+        <svg class="apply-header-svg" viewBox="0 0 360 135" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradApplyHeaderBack" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFA8A8" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.15" />
+            </linearGradient>
+            <linearGradient id="gradApplyHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="45%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowApplyHeader" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#E63946" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <path d="M0,0 L360,0 L360,105 C285,118 205,98 135,112 C68,124 25,135 0,135 Z" fill="url(#gradApplyHeaderBack)" />
+          <path d="M0,0 L360,0 L360,92 C290,104 210,84 140,96 C72,106 32,122 0,126 Z" fill="url(#gradApplyHeader)" filter="url(#shadowApplyHeader)" />
+        </svg>
+
+        <div class="apply-header-nav">
+          <button type="button" id="btn-back-to-detail" class="apply-back-btn" title="กลับไปหน้ารายละเอียดชมรม">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="apply-header-title">สมัครเข้าชมรม</h2>
+        </div>
+      </div>
+
+      <!-- ส่วนรูปอวตารตรงกลางพร้อมตราสัญลักษณ์ชมรมและเครื่องหมาย + สีแดง -->
+      <div class="apply-avatar-area">
+        <div class="apply-avatar-ambient-glow"></div>
+        <div class="apply-avatar-circle">
+          <div class="apply-avatar-inner" id="apply-avatar-display">
+            <svg class="apply-avatar-user-svg" viewBox="0 0 24 24">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          </div>
+          <div class="apply-avatar-plus-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </div>
+        </div>
+        <h4 id="apply-target-club-name" class="apply-club-badge-title">ชื่อชมรมที่สมัคร</h4>
+      </div>
+
+      <!-- ฟอร์มกรอกข้อมูลผู้สมัครทรง Pill ตามรูปต้นแบบ -->
+      <form id="form-club-apply" class="apply-form-body" action="php/process-form.php" method="POST" novalidate>
+        <input type="hidden" name="form_type" value="apply">
+        <input type="hidden" id="apply-club-id-hidden" name="club_id" value="">
+        <input type="hidden" id="apply-club-name-hidden" name="club_name" value="">
+        <h3 class="apply-section-heading">ข้อมูลผู้สมัคร</h3>
+
+        <!-- ช่องที่ 1: ชื่อ - สกุล (ไอคอนรูปคน 👤) -->
+        <div class="apply-input-group">
+          <span class="apply-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <input type="text" id="apply-name" name="name" class="apply-input-pill" placeholder="ชื่อ - นามสกุล" autocomplete="name">
+          <div id="apply-name-error" class="apply-error-text"></div>
+        </div>
+
+        <!-- ช่องที่ 2: เบอร์โทรศัพท์ (ไอคอนรูปโทรศัพท์ 📞) -->
+        <div class="apply-input-group">
+          <span class="apply-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <input type="tel" id="apply-phone" name="phone" class="apply-input-pill" placeholder="เบอร์โทรศัพท์ (เช่น 0812345678)" autocomplete="tel">
+          <div id="apply-phone-error" class="apply-error-text"></div>
+        </div>
+
+        <!-- ช่องที่ 3: อีเมล (ไอคอนรูปซองจดหมาย ✉️) -->
+        <div class="apply-input-group">
+          <span class="apply-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </span>
+          <input type="email" id="apply-email" name="email" class="apply-input-pill" placeholder="อีเมล (เช่น student@school.ac.th)" autocomplete="email">
+          <div id="apply-email-error" class="apply-error-text"></div>
+        </div>
+
+        <!-- ข้อมูลส่วนตัวเพิ่มเติมที่เชื่อมโยงระบบ (รหัสนักเรียน, ระดับชั้น, เหตุผล) -->
+        <div class="apply-extra-details-box">
+          <div class="apply-extra-row">
+            <span class="extra-label">🆔 รหัสนักเรียน:</span>
+            <input type="text" id="apply-student-id" name="student_id" class="extra-input" placeholder="รหัสนักเรียน">
+            <div id="apply-id-error" class="apply-error-text"></div>
+          </div>
+          <div class="apply-extra-row">
+            <span class="extra-label">🏫 ระดับชั้น/ห้อง:</span>
+            <input type="text" id="apply-class" name="class_level" class="extra-input" placeholder="เช่น ม.5/2">
+            <div id="apply-class-error" class="apply-error-text"></div>
+          </div>
+          <div class="apply-extra-row" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+            <span class="extra-label">📝 เหตุผลในการสมัคร:</span>
+            <textarea id="apply-reason" name="reason" class="extra-textarea" placeholder="บอกเล่าความสนใจหรือทักษะที่ต้องการพัฒนา (อย่างน้อย 15 ตัวอักษร)"></textarea>
+            <div id="apply-reason-error" class="apply-error-text"></div>
+          </div>
+        </div>
+
+        <!-- ช่องติ๊กยอมรับเงื่อนไขการสมัคร (Checkbox สีแดงตามรูปต้นแบบ) -->
+        <div class="apply-terms-row">
+          <label class="apply-terms-label">
+            <input type="checkbox" id="apply-terms-check" name="terms_accepted" value="1" checked>
+            <span class="apply-custom-checkbox">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+            <span class="apply-terms-text">ยอมรับเงื่อนไขการสมัคร</span>
+          </label>
+          <div id="apply-terms-error" class="apply-error-text"></div>
+        </div>
+
+        <!-- ปุ่มแดงทรง Pill: ตรวจสอบข้อมูลก่อนส่ง (ตาม DESIGN.md หน้าจอ 5 -> 6) -->
+        <button type="submit" class="btn-apply-submit-pill" id="btn-submit-apply">
+          ตรวจสอบข้อมูลก่อนส่ง
+        </button>
+      </form>
+
+      <!-- คลื่นตกแต่งด้านล่าง (Dark Charcoal & Coral Waves ตามเอกลักษณ์ระบบ) -->
+      <div class="apply-bottom-decor">
+        <svg class="apply-bottom-svg" viewBox="0 0 360 85" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradApplyBottomDark" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2D3436" />
+              <stop offset="100%" stop-color="#18191F" />
+            </linearGradient>
+            <linearGradient id="gradApplyBottomCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF6B6B" />
+              <stop offset="50%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowApplyDark" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="2" dy="2" stdDeviation="6" flood-color="#000000" flood-opacity="0.2" />
+            </filter>
+            <filter id="shadowApplyCoral" x="-10%" y="-10%" width="130%" height="140%">
+              <feDropShadow dx="-2" dy="-3" stdDeviation="6" flood-color="#EE5253" flood-opacity="0.25" />
+            </filter>
+          </defs>
+          <!-- คลื่นสีดำเทาเข้มล่างซ้าย -->
+          <path d="M0,28 C20,28 42,48 54,66 C66,78 78,83 105,85 L0,85 Z" fill="url(#gradApplyBottomDark)" filter="url(#shadowApplyDark)" />
+          <!-- คลื่นสีส้มแดงล่างขวา -->
+          <path d="M145,85 C195,85 220,52 258,56 C295,60 328,70 360,42 L360,85 Z" fill="url(#gradApplyBottomCoral)" filter="url(#shadowApplyCoral)" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         หน้าจอ 6: ตรวจสอบและยืนยันใบสมัคร (Screen 6: Review & Confirm)
+         Requirements: FR-04, FR-05, NFR-04
+         ==================================================================== -->
+    <section id="screen-apply-confirm" class="screen-view screen-custom-subpage">
+      <div class="status-header-wrapper">
+        <svg class="status-header-svg" viewBox="0 0 360 110" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradConfirmHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="45%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+          </defs>
+          <path d="M0,0 L360,0 L360,80 C280,105 210,75 140,82 C70,90 25,108 0,110 Z" fill="url(#gradConfirmHeader)" />
+        </svg>
+        <div class="status-header-nav">
+          <button type="button" id="btn-back-to-apply-form" class="status-back-btn" title="กลับไปแก้ไขใบสมัคร">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="status-header-title">ตรวจสอบใบสมัคร</h2>
+        </div>
+      </div>
+
+      <div class="custom-subpage-body">
+        <p class="page-subtitle" style="margin-bottom: 12px; text-align: center;">กรุณาตรวจทานความถูกต้องของข้อมูลก่อนยืนยันส่งใบสมัคร</p>
+
+        <div class="card confirm-summary-card">
+          <h4 style="font-size: 15px; font-weight: 700; color: #E63946; margin-bottom: 12px; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px;">
+            📋 สรุปข้อมูลใบสมัคร
+          </h4>
+
+          <div class="confirm-detail-list">
+            <div class="confirm-detail-row"><span>ชมรมที่สมัคร:</span> <strong id="confirm-club-name" style="color: #E63946;">-</strong></div>
+            <div class="confirm-detail-row"><span>ชื่อผู้สมัคร:</span> <strong id="confirm-applicant-name">-</strong></div>
+            <div class="confirm-detail-row"><span>รหัสนักเรียน:</span> <span id="confirm-student-id">-</span></div>
+            <div class="confirm-detail-row"><span>ระดับชั้น:</span> <span id="confirm-class-level">-</span></div>
+            <div class="confirm-detail-row"><span>เบอร์โทรศัพท์:</span> <span id="confirm-phone">-</span></div>
+            <div class="confirm-detail-row"><span>อีเมล:</span> <span id="confirm-email">-</span></div>
+            <div style="margin-top: 8px; padding: 12px; background: #F8FAFC; border-radius: var(--radius-md); border: 1px solid #E2E8F0;">
+              <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">เหตุผลในการสมัคร:</div>
+              <div id="confirm-reason" style="font-size: 13px; line-height: 1.5; color: var(--text-main);">-</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #F1F5F9;">
+            <button type="button" id="btn-edit-apply-draft" class="btn btn-sm btn-outline" style="width: 100%; border-radius: 9999px;">
+              ✏️ แก้ไขข้อมูลก่อนส่ง
+            </button>
+          </div>
+        </div>
+
+        <div class="mock-notice-box" style="margin-top: 4px;">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          <div>
+            <strong>หมายเหตุระบบต้นแบบ:</strong> เมื่อกดยืนยัน ข้อมูลจะถูกจัดเก็บจำลองในหน่วยความจำเบราว์เซอร์ เพื่อให้คุณสามารถทดสอบดูสถานะและการพิจารณาของผู้ดูแลได้ (ยังไม่มี Backend ฐานข้อมูลจริง)
+          </div>
+        </div>
+
+        <div style="margin-top: 8px; margin-bottom: 20px;">
+          <button type="button" id="btn-submit-final-apply" class="btn-apply-submit-pill">
+            ยืนยันส่งใบสมัคร
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         8. หน้าตรวจสอบสถานะการสมัคร (Screen 8: Application Status ตามภาพที่ผู้ใช้กำหนด)
+         แสดงสถานะการสมัคร เช่น รอตรวจสอบหรือได้รับการอนุมัติแล้ว
+         ==================================================================== -->
+    <section id="screen-status" class="screen-view screen-status-custom">
+      <!-- ส่วนหัวด้านบนทรงคลื่นสีแดงสดใส พร้อมปุ่มย้อนกลับและหัวข้อ (Top Header Wave & Back Button) -->
+      <div class="status-header-wrapper">
+        <svg class="status-header-svg" viewBox="0 0 360 110" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradStatusHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="45%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+            <filter id="shadowStatusHeader" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#EE5253" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <path d="M0,0 L360,0 L360,80 C280,105 210,75 140,82 C70,90 25,108 0,110 Z" fill="url(#gradStatusHeader)" filter="url(#shadowStatusHeader)" />
+        </svg>
+
+        <div class="status-header-nav">
+          <button type="button" id="btn-status-back" class="status-back-btn" title="กลับหน้าหลัก">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="status-header-title">ตรวจสอบสถานะ</h2>
+        </div>
+      </div>
+
+      <!-- เนื้อหาหลักตรงกลาง -->
+      <div class="status-content-body">
+        <!-- 1. ไอคอนวงกลมสีเขียวขนาดใหญ่ (Big Green Circle with White Checkmark) -->
+        <div class="status-icon-area">
+          <div class="status-icon-glow"></div>
+          <div class="status-green-circle" id="status-main-icon-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2. หัวข้อข้อความสมัครสำเร็จ! และชื่อชมรม -->
+        <div class="status-message-box">
+          <h1 class="status-title-success" id="status-main-heading">สมัครสำเร็จ!</h1>
+          <p class="status-sub-desc" id="status-sub-heading">
+            คุณได้สมัคร<strong id="status-club-name" style="color: #0F172A;">ชมรมกีฬา</strong><br>เรียบร้อยแล้ว
+          </p>
+        </div>
+
+        <!-- 3. แผนผังขั้นตอนสถานะการสมัครแนวตั้ง (Vertical Status Stepper with Connecting Line) -->
+        <div class="status-stepper-card">
+          <!-- เส้นเชื่อมแนวตั้ง (Vertical Line) -->
+          <div class="stepper-connecting-line" id="stepper-track-line"></div>
+
+          <!-- ขั้นตอนที่ 1: ส่งใบสมัคร -->
+          <div class="stepper-item step-completed" id="step-item-1">
+            <div class="stepper-badge" id="step-badge-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="stepper-info">
+              <span class="stepper-text">ส่งใบสมัคร</span>
+              <span class="stepper-time" id="step-time-1">เรียบร้อย</span>
+            </div>
+          </div>
+
+          <!-- ขั้นตอนที่ 2: อยู่ระหว่างตรวจสอบ -->
+          <div class="stepper-item step-completed" id="step-item-2">
+            <div class="stepper-badge" id="step-badge-2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="stepper-info">
+              <span class="stepper-text">อยู่ระหว่างตรวจสอบ</span>
+              <span class="stepper-time" id="step-time-2">กำลังดำเนินการ</span>
+            </div>
+          </div>
+
+          <!-- ขั้นตอนที่ 3: อนุมัติแล้ว -->
+          <div class="stepper-item step-completed" id="step-item-3">
+            <div class="stepper-badge" id="step-badge-3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="stepper-info">
+              <span class="stepper-text" id="step-label-3">อนุมัติแล้ว</span>
+              <span class="stepper-time" id="step-time-3">ผลการพิจารณา</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- รายละเอียดใบสมัครเพิ่มเติม (ซ่อน/แสดงได้) -->
+        <div id="status-extra-details-card" class="status-extra-card">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- ประวัติใบสมัครทั้งหมด (กรณีสมัครหลายชมรม / ยกเลิกใบสมัครที่รอตรวจ) -->
+        <div id="status-applications-history" class="status-history-wrapper" style="display: none;">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- 4. ปุ่มสีแดงทรง Pill ด้านล่าง: "กลับหน้าหลัก" (ตามรูปต้นแบบ) -->
+      <div class="status-bottom-bar">
+        <button type="button" id="btn-status-go-home" class="btn-status-home-pill">
+          กลับหน้าหลัก
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         หน้าจอ 8: การแจ้งเตือน (Screen 8: Notifications)
+         Requirements: FR-08, FR-05, NFR-02
+         ==================================================================== -->
+    <section id="screen-notifications" class="screen-view screen-custom-subpage">
+      <div class="status-header-wrapper">
+        <svg class="status-header-svg" viewBox="0 0 360 110" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradNotifHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="45%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+          </defs>
+          <path d="M0,0 L360,0 L360,80 C280,105 210,75 140,82 C70,90 25,108 0,110 Z" fill="url(#gradNotifHeader)" />
+        </svg>
+        <div class="status-header-nav">
+          <button type="button" id="btn-notif-back" class="status-back-btn" title="ย้อนกลับ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="status-header-title">การแจ้งเตือน</h2>
+        </div>
+      </div>
+
+      <div class="custom-subpage-body">
+        <div class="notif-toolbar-row">
+          <span class="page-subtitle" style="margin: 0;">แจ้งผลการสมัครและข่าวสารภายในระบบ</span>
+          <button type="button" id="btn-mark-all-read" class="btn-notif-read-all">
+            ✓ อ่านทั้งหมด
+          </button>
+        </div>
+
+        <div id="notifications-list-container">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         หน้าจอโปรไฟล์และบัญชีผู้ใช้ (Screen Profile: ข้อมูลส่วนตัว & ออกจากระบบ)
+         Requirements: FR-02, FR-10, NFR-03
+         ==================================================================== -->
+    <section id="screen-profile" class="screen-view screen-custom-subpage">
+      <div class="status-header-wrapper">
+        <svg class="status-header-svg" viewBox="0 0 360 110" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gradProfileHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5E62" />
+              <stop offset="45%" stop-color="#EE5253" />
+              <stop offset="100%" stop-color="#E63946" />
+            </linearGradient>
+          </defs>
+          <path d="M0,0 L360,0 L360,80 C280,105 210,75 140,82 C70,90 25,108 0,110 Z" fill="url(#gradProfileHeader)" />
+        </svg>
+        <div class="status-header-nav">
+          <button type="button" id="btn-profile-back" class="status-back-btn" title="กลับหน้าหลัก">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="status-header-title">โปรไฟล์ของฉัน</h2>
+        </div>
+      </div>
+
+      <div class="custom-subpage-body">
+        <!-- การ์ดข้อมูลผู้ใช้หลัก -->
+        <div class="profile-hero-card">
+          <div class="profile-avatar-ring">
+            <img id="profile-avatar-img" class="profile-avatar-img" alt="รูปโปรไฟล์" style="display: none;">
+            <svg id="profile-avatar-fallback" class="profile-avatar-svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          </div>
+          <h3 id="profile-user-name" class="profile-user-name">-</h3>
+          <span id="profile-role-badge" class="profile-role-badge">นักเรียน/ผู้สมัคร</span>
+        </div>
+
+        <!-- การ์ดรายละเอียดติดต่อและข้อมูลการศึกษา -->
+        <div class="card confirm-summary-card">
+          <div class="profile-card-header-row">
+            <h4>📋 ข้อมูลส่วนตัวและติดต่อ</h4>
+            <button type="button" id="btn-open-edit-profile" class="btn-profile-edit-pill">
+              ✏️ แก้ไขข้อมูล
+            </button>
+          </div>
+
+          <div class="confirm-detail-list">
+            <div class="confirm-detail-row"><span>รหัสนักเรียน:</span> <strong id="profile-student-id">-</strong></div>
+            <div class="confirm-detail-row"><span>ระดับชั้น / ห้อง:</span> <strong id="profile-class-level">-</strong></div>
+            <div class="confirm-detail-row"><span>เบอร์โทรศัพท์:</span> <strong id="profile-phone">-</strong></div>
+            <div class="confirm-detail-row"><span>อีเมล:</span> <strong id="profile-email">-</strong></div>
+          </div>
+        </div>
+
+        <!-- สรุปสถานะชมรมของฉัน -->
+        <div class="card confirm-summary-card">
+          <div class="profile-card-header-row">
+            <h4>🏅 ชมรมและใบสมัครของฉัน</h4>
+            <button type="button" id="btn-profile-go-status" class="btn-profile-link-text">ดูสถานะทั้งหมด &gt;</button>
+          </div>
+          <div id="profile-clubs-summary" class="profile-clubs-summary">
+            <!-- Rendered by app.js -->
+          </div>
+        </div>
+
+        <!-- ปุ่มออกจากระบบ (FR-02) -->
+        <button type="button" id="btn-profile-logout" class="btn-profile-logout-pill">
+          🚪 ออกจากระบบ
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ส่วนเสริมผู้ดูแล: หน้าภาพรวมคำขอสมัคร (Admin Requests List)
+         ==================================================================== -->
+    <section id="screen-admin-dashboard" class="screen-view">
+      <div class="page-header">
+        <h2 class="page-title">🛡️ คำขอสมัครชมรม</h2>
+        <p class="page-subtitle">ตรวจสอบและพิจารณาคำขอสมัครของนักเรียน/นักศึกษา</p>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="admin-requests-filter">กรองตามสถานะ:</label>
+        <select id="admin-requests-filter" class="form-select">
+          <option value="all">ทั้งหมด</option>
+          <option value="รอตรวจสอบ" selected>รอตรวจสอบ (ต้องพิจารณา)</option>
+          <option value="อนุมัติ">อนุมัติแล้ว</option>
+          <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+        </select>
+      </div>
+
+      <div id="admin-requests-list">
+        <!-- Rendered by app.js -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         หน้าจอ 9: ผู้ดูแล --- รายละเอียดและพิจารณาใบสมัคร (Screen 9: Admin Review)
+         Requirements: FR-06, FR-08, FR-11, NFR-03
+         ==================================================================== -->
+    <section id="screen-admin-review" class="screen-view">
+      <div class="page-header" style="display: flex; align-items: center; gap: 8px;">
+        <button id="btn-back-to-admin-dashboard" class="btn btn-sm btn-outline" style="border: none; padding: 4px 8px;">
+          ← กลับ
+        </button>
+        <div>
+          <h2 class="page-title" style="font-size: 18px;">รายละเอียดคำขอ</h2>
+          <p class="page-subtitle">พิจารณาอนุมัติหรือไม่อนุมัติใบสมัคร</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px; margin-bottom: 10px;">
+          <span style="font-size: 13px; font-weight: 700; color: var(--primary-blue);">รหัสคำขอ: <span id="review-app-id">-</span></span>
+          <div id="review-current-status"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px;">
+          <div><span style="color: var(--text-muted);">ชื่อผู้สมัคร:</span> <strong id="review-applicant-name">-</strong></div>
+          <div><span style="color: var(--text-muted);">รหัสนักเรียน:</span> <span id="review-student-id">-</span></div>
+          <div><span style="color: var(--text-muted);">ระดับชั้น:</span> <span id="review-class-level">-</span></div>
+          <div><span style="color: var(--text-muted);">ชมรมที่เลือก:</span> <strong id="review-club-name" style="color: var(--primary-blue);">-</strong></div>
+          <div><span style="color: var(--text-muted);">ข้อมูลติดต่อ:</span> <span id="review-phone">-</span> | <span id="review-email">-</span></div>
+          <div><span style="color: var(--text-muted);">ยื่นเมื่อ:</span> <span id="review-submitted-at">-</span></div>
+          
+          <div style="margin-top: 8px; padding: 10px; background: #F8FAFC; border-radius: var(--radius-md);">
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">เหตุผลในการสมัคร:</div>
+            <p id="review-reason" style="font-size: 13px; color: var(--text-main); line-height: 1.5;">-</p>
+          </div>
+
+          <div id="review-club-quota-box" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">
+            <!-- Quota info -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ส่วนการพิจารณาผล (Approve / Reject with Reason) -->
+      <div class="card">
+        <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text-main);">
+          ⚖️ ผลการพิจารณา
+        </h4>
+
+        <button id="btn-admin-approve" class="btn btn-primary btn-full" style="background-color: var(--accent-green); border-color: var(--accent-green); margin-bottom: 16px;">
+          ✓ อนุมัติการเข้าชมรม
+        </button>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 12px;">
+          <label class="form-label" for="admin-reject-reason-input" style="color: var(--accent-red);">
+            เหตุผลกรณีไม่อนุมัติ (จำเป็นต้องระบุตาม DESIGN.md ข้อ 2.3) <span class="required-mark">*</span>
+          </label>
+          <textarea id="admin-reject-reason-input" class="form-textarea" placeholder="ระบุเหตุผล เช่น สมาชิกเต็มโควตา หรือคุณสมบัติไม่ตรงตามเกณฑ์"></textarea>
+          <div id="admin-reject-error" class="field-error-msg"></div>
+
+          <button id="btn-admin-reject" class="btn btn-danger btn-full" style="margin-top: 8px;">
+            ✕ ไม่อนุมัติ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         หน้าจอ 10: ผู้ดูแล --- จัดการข้อมูลสมาชิก (Screen 10: Manage Members)
+         Requirements: FR-07, FR-09, NFR-03, NFR-05
+         ==================================================================== -->
+    <section id="screen-admin-members" class="screen-view">
+      <div class="page-header">
+        <h2 class="page-title">👥 จัดการสมาชิก</h2>
+        <p class="page-subtitle">ค้นหา ดู และปรับปรุงข้อมูลสมาชิกชมรมตามสิทธิ์</p>
+      </div>
+
+      <!-- ช่องค้นหา -->
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="member-search-input" class="form-input search-input" placeholder="ค้นหาด้วยชื่อ หรือรหัสนักเรียน...">
+      </div>
+
+      <!-- ตัวกรองชมรมและสถานะ -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+        <select id="member-club-filter" class="form-select" style="font-size: 13px;">
+          <option value="all">ทุกชมรม</option>
+        </select>
+        <select id="member-status-filter" class="form-select" style="font-size: 13px;">
+          <option value="all">ทุกสถานะ</option>
+          <option value="อนุมัติ" selected>สมาชิก (อนุมัติ)</option>
+          <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+          <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+        </select>
+      </div>
+
+      <div id="members-cards-container">
+        <!-- Rendered by app.js -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         หน้าจอ 11: ผู้ดูแล --- รายงานและตั้งค่าการรับสมัคร (Screen 11: Reports & Settings)
+         Requirements: FR-09, FR-11, FR-07, NFR-03, NFR-05
+         ==================================================================== -->
+    <section id="screen-admin-reports-settings" class="screen-view">
+      <div class="page-header">
+        <h2 class="page-title">📊 รายงานและตั้งค่า</h2>
+        <p class="page-subtitle">สรุปสถิติ ส่งออกรายชื่อ และกำหนดช่วงเวลารับสมัคร</p>
+      </div>
+
+      <!-- สรุปตัวเลขสถิติภาพรวม -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="stat-total-apps" class="stat-number">0</div>
+          <div class="stat-label">ผู้สมัครทั้งหมด</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-approved-members" class="stat-number" style="color: var(--accent-green);">0</div>
+          <div class="stat-label">สมาชิกที่อนุมัติ</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-pending-apps" class="stat-number" style="color: var(--accent-yellow);">0</div>
+          <div class="stat-label">ใบสมัครรอตรวจ</div>
+        </div>
+      </div>
+
+      <!-- ส่วนรายงานและส่งออกไฟล์ตาม FR-09 -->
+      <div class="card">
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--primary-blue);">
+          📄 รายชื่อสมาชิกและส่งออกข้อมูล
+        </h3>
+
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label class="form-label" for="report-club-select">เลือกชมรม:</label>
+          <select id="report-club-select" class="form-select">
+            <!-- Rendered by js -->
+          </select>
+        </div>
+
+        <button id="btn-export-csv" class="btn btn-outline-primary btn-full" style="margin-bottom: 12px;">
+          📥 ส่งออกไฟล์ CSV (จำลองข้อมูล)
+        </button>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>รหัส</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ชมรม</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body">
+              <!-- Rendered by js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ส่วนตั้งค่าช่วงเวลารับสมัครและโควตาสมาชิกตาม FR-11 -->
+      <div class="card" style="margin-top: 14px;">
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--primary-blue);">
+          ⚙️ กำหนดช่วงเวลาและจำนวนรับสมัคร (FR-11)
+        </h3>
+
+        <form id="form-club-settings" action="php/process-form.php" method="POST" novalidate>
+          <input type="hidden" name="form_type" value="club_settings">
+          <input type="hidden" id="settings-club-name-hidden" name="club_name" value="">
+          <div class="form-group">
+            <label class="form-label" for="settings-club-select">ชมรมที่ต้องการตั้งค่า:</label>
+            <select id="settings-club-select" name="club_id" class="form-select">
+              <!-- Rendered by js -->
+            </select>
+            <div id="settings-club-status-info" style="font-size: 12px; margin-top: 6px; color: var(--text-muted);"></div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="form-group">
+              <label class="form-label" for="settings-start-date">วันเริ่มต้น:</label>
+              <input type="date" id="settings-start-date" name="start_date" class="form-input">
+              <div id="settings-start-date-error" class="field-error-msg"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="settings-end-date">วันสิ้นสุด:</label>
+              <input type="date" id="settings-end-date" name="end_date" class="form-input">
+              <div id="settings-end-date-error" class="field-error-msg"></div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="form-group">
+              <label class="form-label" for="settings-max-quota">
+                จำนวนสมาชิกสูงสุด (คน):
+              </label>
+              <input type="number" id="settings-max-quota" name="quota" class="form-input" min="1" max="500">
+              <div id="settings-quota-error" class="field-error-msg"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="settings-club-status">
+                สถานะการรับสมัคร:
+              </label>
+              <select id="settings-club-status" name="status" class="form-select">
+                <option value="open">เปิดรับสมัคร</option>
+                <option value="closed">ปิดรับสมัคร</option>
+              </select>
+            </div>
+          </div>
+          <span class="form-help-text" style="display: block; margin-top: -10px; margin-bottom: 12px;">
+            ระบบจะปิดรับสมัครอัตโนมัติเมื่อครบกำหนดเวลาหรือจำนวนสมาชิกเต็ม
+          </span>
+
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top: 4px;">
+            บันทึกการตั้งค่า (จำลอง)
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </div> <!-- สิ้นสุด .app-container -->
+
+  <!-- ป้ายคำอธิบายตามภาพต้นแบบ Wireframe ข้อ 1 -->
+  <div class="screen-wireframe-badge">
+    <strong>1. หน้าเริ่มต้นระบบ</strong>
+    <p>แสดงชื่อระบบและปุ่มเข้าสู่ระบบหรือสมัครสมาชิกใหม่</p>
+  </div>
+
+  <!-- ====================================================================
+       เมนูนำทางด้านล่าง (Bottom Navigation Bar)
+       ==================================================================== -->
+  <nav id="main-bottom-nav" class="bottom-nav" style="display: none;">
+    <!-- เมนูสำหรับนักเรียน / สมาชิก 5 เมนูตรงตามภาพต้นแบบ -->
+    <div id="student-nav-group" style="display: flex; width: 100%; justify-content: space-around;">
+      <!-- 1. หน้าหลัก -->
+      <button class="nav-item active" data-nav="nav-home">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span>หน้าหลัก</span>
+      </button>
+
+      <!-- 2. ชมรม -->
+      <button class="nav-item" data-nav="nav-clubs">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="7" cy="7" r="3"/>
+          <circle cx="17" cy="7" r="3"/>
+          <circle cx="7" cy="17" r="3"/>
+          <circle cx="17" cy="17" r="3"/>
+        </svg>
+        <span>ชมรม</span>
+      </button>
+
+      <!-- 3. การสมัคร -->
+      <button class="nav-item" data-nav="nav-applications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+          <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          <path d="M9 14l2 2 4-4"></path>
+        </svg>
+        <span>การสมัคร</span>
+      </button>
+
+      <!-- 4. แจ้งเตือน -->
+      <button class="nav-item" data-nav="nav-notifs">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+        </svg>
+        <span>แจ้งเตือน</span>
+        <span id="nav-notif-dot" class="nav-badge-dot" style="display: none;"></span>
+      </button>
+
+      <!-- 5. โปรไฟล์ -->
+      <button class="nav-item" data-nav="nav-profile">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+        <span>โปรไฟล์</span>
+      </button>
+    </div>
+
+    <!-- เมนูสำหรับผู้ดูแลระบบ / ครูที่ปรึกษา -->
+    <div id="admin-nav-group" style="display: none; width: 100%; justify-content: space-around;">
+      <button class="nav-item active" data-nav="nav-admin-requests">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        <span>คำขอสมัคร</span>
+      </button>
+
+      <button class="nav-item" data-nav="nav-admin-members">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>จัดการสมาชิก</span>
+      </button>
+
+      <button class="nav-item" data-nav="nav-admin-reports">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+        <span>รายงาน/ตั้งค่า</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====================================================================
+       โมดอลแก้ไขข้อมูลส่วนตัว (Modal: Edit Profile - FR-10)
+       ==================================================================== -->
+  <div id="modal-edit-profile" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">✏️ แก้ไขข้อมูลติดต่อ</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form id="form-edit-profile" action="php/process-form.php" method="POST">
+        <input type="hidden" name="form_type" value="edit_profile">
+        <div class="modal-body">
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+            แก้ไขเบอร์โทรศัพท์และอีเมลของคุณ เพื่อให้ชมรมสามารถติดต่อประสานงานได้ถูกต้อง
+          </p>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-profile-phone">เบอร์โทรศัพท์ติดต่อ <span class="required-mark">*</span></label>
+            <input type="tel" id="edit-profile-phone" name="phone" class="form-input">
+            <div id="edit-phone-error" class="field-error-msg"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-profile-email">อีเมล <span class="required-mark">*</span></label>
+            <input type="email" id="edit-profile-email" name="email" class="form-input">
+            <div id="edit-email-error" class="field-error-msg"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-profile-class">ระดับชั้น / ห้อง <span class="required-mark">*</span></label>
+            <input type="text" id="edit-profile-class" name="class_level" class="form-input">
+            <div id="edit-class-error" class="field-error-msg"></div>
+          </div>
+
+          <div class="mock-notice-box" style="margin-top: 8px;">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <div style="font-size: 12px;">
+              การแก้ไขนี้จะส่งไปตรวจสอบฝั่ง PHP Server และปรับปรุงเฉพาะใน Session ของเบราว์เซอร์ (ยังไม่มีฐานข้อมูลจริง)
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-cancel-btn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล (จำลอง)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       โมดอลดูรายละเอียดและแก้ไขข้อมูลสมาชิกสำหรับผู้ดูแล (Modal: Admin Member FR-07)
+       ==================================================================== -->
+  <div id="modal-admin-member" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="admin-member-modal-title">👤 ข้อมูลสมาชิกชมรม</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form id="form-admin-edit-member" action="php/process-form.php" method="POST" novalidate>
+        <input type="hidden" name="form_type" value="admin_edit_member">
+        <input type="hidden" id="adm-mem-id-hidden" name="student_id" value="">
+        <input type="hidden" id="adm-mem-name-hidden" name="student_name" value="">
+        <div class="modal-body">
+          <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px; font-size: 13px; display: flex; flex-direction: column; gap: 4px;">
+            <div><span style="color: var(--text-muted);">ชื่อ-นามสกุล:</span> <strong id="adm-mem-name">-</strong></div>
+            <div><span style="color: var(--text-muted);">รหัสนักเรียน:</span> <span id="adm-mem-student-id">-</span></div>
+            <div><span style="color: var(--text-muted);">ชมรม:</span> <strong id="adm-mem-club" style="color: var(--primary-blue);">-</strong></div>
+            <div><span style="color: var(--text-muted);">สถานะใบสมัคร:</span> <span id="adm-mem-status">-</span></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="adm-mem-phone">เบอร์โทรศัพท์ติดต่อ <span class="required-mark">*</span></label>
+            <input type="tel" id="adm-mem-phone" name="phone" class="form-input">
+            <div id="adm-mem-phone-error" class="field-error-msg"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="adm-mem-email">อีเมล <span class="required-mark">*</span></label>
+            <input type="email" id="adm-mem-email" name="email" class="form-input">
+            <div id="adm-mem-email-error" class="field-error-msg"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label class="form-label" for="adm-mem-class">ระดับชั้น / ห้อง <span class="required-mark">*</span></label>
+            <input type="text" id="adm-mem-class" name="class_level" class="form-input">
+            <div id="adm-mem-class-error" class="field-error-msg"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-cancel-btn">ปิด</button>
+          <button type="submit" id="btn-adm-mem-save" class="btn btn-primary">บันทึกการแก้ไข (จำลอง)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       โมดอลแสดงข้อมูลที่ PHP Form Handler ตรวจสอบแล้ว
+       ==================================================================== -->
+  <div id="modal-php-result" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="php-result-modal-title">🖥️ ผลลัพธ์จาก PHP Server</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="php-result-modal-body">
+        <!-- Rendered from php/process-form.php -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary modal-cancel-btn">รับทราบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       โมดอลเมนูด่วนหน้าหลัก (Modal: Home Quick Menu Drawer)
+       ==================================================================== -->
+  <div id="modal-home-menu" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 340px;">
+      <div class="modal-header">
+        <h3 class="modal-title">☰ เมนูหลัก</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="padding: 10px 12px; background: #FFF5F5; border: 1px solid #FECACA; border-radius: 12px;">
+          <div style="font-size: 12px; color: #64748B;">เข้าสู่ระบบในชื่อ</div>
+          <strong id="home-menu-user-name" style="font-size: 15px; color: #0F172A;">-</strong>
+          <div id="home-menu-user-role" style="font-size: 12px; color: #E63946; font-weight: 600;">-</div>
+        </div>
+
+        <button type="button" id="home-menu-go-clubs" class="btn btn-outline btn-full" style="justify-content: flex-start;">
+          🧭 สำรวจชมรมทั้งหมด
+        </button>
+        <button type="button" id="home-menu-go-status" class="btn btn-outline btn-full" style="justify-content: flex-start;">
+          📋 ตรวจสอบสถานะการสมัคร
+        </button>
+        <button type="button" id="home-menu-go-notifs" class="btn btn-outline btn-full" style="justify-content: flex-start;">
+          🔔 การแจ้งเตือนของฉัน
+        </button>
+        <button type="button" id="home-menu-go-profile" class="btn btn-outline btn-full" style="justify-content: flex-start;">
+          👤 โปรไฟล์ &amp; แก้ไขข้อมูลติดต่อ
+        </button>
+        <button type="button" id="home-menu-logout" class="btn btn-danger btn-full" style="margin-top: 4px;">
+          🚪 ออกจากระบบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- กล่องแสดงข้อความ Toast ชั่วคราว -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- JavaScript Files -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3343 @@
+/**
+ * style.css - การกำหนดตัวแปรสี ฟอนต์ และโครงสร้างหลัก (Base Styles)
+ * ระบบสมัครสมาชิกชมรม (Club Registration Web App)
+ * ออกแบบตาม DESIGN.md: ธีม ฟ้า-แดง-เหลือง และรองรับ Mobile-first
+ */
+
+:root {
+  /* โทนสีหลักตาม DESIGN.md (ฟ้า แดง เหลือง) */
+  --primary-blue: #1565C0;       /* ฟ้าเข้ม: แถบหัวข้อ ปุ่มหลัก เน้นสำคัญ */
+  --primary-blue-hover: #0D47A1;
+  --primary-blue-light: #E3F2FD; /* ฟ้าอ่อน: พื้นหลังการ์ดหรือแถบเน้น */
+  --primary-blue-border: #90CAF9;
+
+  --accent-red: #D32F2F;        /* แดง: ป้ายแจ้งเตือน ไม่อนุมัติ ข้อผิดพลาด */
+  --accent-red-hover: #B71C1C;
+  --accent-red-light: #FFEBEE;
+  --accent-red-border: #FFCDD2;
+
+  --accent-yellow: #F57F17;     /* เหลืองเข้ม: ป้ายรอตรวจสอบ ข้อมูลสำคัญ */
+  --accent-yellow-light: #FFF9C4;
+  --accent-yellow-border: #FFF59D;
+
+  --accent-green: #2E7D32;      /* เขียว: สถานะอนุมัติ */
+  --accent-green-light: #E8F5E9;
+  --accent-green-border: #A5D6A7;
+
+  /* โทนสีตามภาพหน้าเริ่มต้น (Coral Red & Waves Theme) */
+  --brand-coral: #EA5455;        /* สีส้มแดง/คอรัลตามภาพต้นแบบ */
+  --brand-coral-hover: #D94344;
+  --brand-coral-light: #FDECEE;  /* สีชมพูพาสเทลอ่อนสำหรับคลื่นตกแต่ง */
+  --brand-dark: #1E1E24;         /* สีดำ/เทาเข้มสำหรับคลื่นล่างและไอคอนคน */
+
+  /* สีพื้นหลังและตัวอักษร */
+  --bg-body: #F0F4F8;           /* พื้นหลังหน้าต่าง */
+  --bg-card: #FFFFFF;           /* พื้นหลังการ์ด/กล่องข้อความ */
+  --bg-input: #FFFFFF;
+  --text-main: #1A202C;         /* ข้อความหลัก */
+  --text-muted: #5A6A80;        /* ข้อความรอง/คำอธิบาย */
+  --text-light: #8E9EAB;
+  --text-on-primary: #FFFFFF;
+
+  --border-color: #E2E8F0;
+  --border-focus: #1565C0;
+
+  /* มิติ เงา และขอบมน */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.12);
+
+  /* ฟอนต์ */
+  --font-base: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --touch-target: 44px;         /* ขนาดแตะขั้นต่ำตามมาตรฐาน Mobile UX */
+}
+
+/* Reset เบื้องต้น */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-base);
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.5;
+  font-size: 15px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* แถบแจ้งเตือน Prototype ชัดเจนตามข้อกำหนด */
+.prototype-banner {
+  background: linear-gradient(90deg, #FFF3CD 0%, #FFEAA7 100%);
+  color: #856404;
+  border-bottom: 1px solid #FFEBAA;
+  padding: 6px 12px;
+  font-size: 12px;
+  text-align: center;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.prototype-banner strong {
+  font-weight: 700;
+}
+
+.prototype-badge {
+  background-color: #856404;
+  color: #FFF;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+
+/* โครงสร้างหน้าจอมือถือ (Mobile Frame & Container) */
+.app-container {
+  width: 100%;
+  max-width: 480px; /* ขอบเขตขนาดโทรศัพท์มือถือเริ่มต้น */
+  min-height: 100vh;
+  background-color: var(--bg-body);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+  padding-bottom: 0;
+}
+
+/* ส่วนหัวระบบทั่วไป (App Header) */
+.app-header {
+  background: var(--primary-blue);
+  color: var(--text-on-primary);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 33px; /* ถัดจาก prototype-banner */
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.app-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-header-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.school-logo-svg {
+  width: 28px;
+  height: 28px;
+  fill: #FFFFFF;
+}
+
+/* ปุ่มย้อนกลับ */
+.btn-back {
+  background: transparent;
+  border: none;
+  color: var(--text-on-primary);
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-weight: 500;
+  min-height: var(--touch-target);
+}
+
+.btn-back:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* จัดการหน้าจอ Single Page Switching */
+.screen-view {
+  display: none; /* ซ่อนหน้าจอที่ไม่แอคทีฟ */
+  flex-direction: column;
+  flex: 1;
+  padding: 16px;
+  padding-bottom: 80px; /* เผื่อพื้นที่ให้ Bottom Nav เมื่อมีข้อมูลยาว */
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.screen-view.screen-welcome {
+  padding: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.screen-view.active {
+  display: flex;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* หัวข้อประจำหน้า */
+.page-header {
+  margin-bottom: 16px;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* แถบสลับโหมดจำลองสิทธิ์ (Role Switcher Tool) ด้านบน เพื่อความสะดวกในการทดสอบทั้งนักเรียนและผู้ดูแล */
+.demo-role-bar {
+  background: #E8EEF5;
+  border-bottom: 1px solid var(--border-color);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.role-info-pill {
+  font-weight: 600;
+  color: var(--primary-blue);
+  background: #FFF;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+}
+
+.role-switch-btn {
+  background: #FFF;
+  border: 1px solid var(--primary-blue-border);
+  color: var(--primary-blue);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.role-switch-btn:hover {
+  background: var(--primary-blue-light);
+}
+
+/* ==========================================================================
+   หน้าเริ่มต้นระบบ (Screen 1: Welcome Screen) ระดับ Ultra-Premium
+   คงเอกลักษณ์ตามภาพต้นแบบ ยกระดับด้วย Gradients, Glassmorphism & Soft Depth
+   ========================================================================== */
+.screen-welcome {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #FAFCFF 100%);
+  padding: 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 640px;
+  height: 100%;
+  flex: 1;
+}
+
+.screen-welcome.active {
+  display: flex;
+}
+
+/* คลื่นตกแต่งพื้นหลังพรีเมียม (Layered Depth Waves with Gradients) */
+.welcome-decor-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.welcome-decor-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* เนื้อหาหลักในหน้าเริ่มต้น (Welcome Layout) */
+.welcome-content-wrapper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 50px 24px 38px 24px;
+  box-sizing: border-box;
+  animation: welcomeFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes welcomeFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ส่วนหัวข้อระบบระดับพรีเมียม */
+.welcome-header-area {
+  text-align: center;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.welcome-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(238, 82, 83, 0.08);
+  border: 1px solid rgba(238, 82, 83, 0.22);
+  color: #E63946;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 6px rgba(238, 82, 83, 0.06);
+}
+
+.welcome-pill-tag .pill-sparkle {
+  font-size: 12px;
+}
+
+.welcome-title-main {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+
+.welcome-title-sub {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #FF6B6B 0%, #EE5253 45%, #E63946 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(238, 82, 83, 0.25));
+}
+
+.welcome-tagline {
+  font-size: 13px;
+  color: #64748B;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* พื้นที่รูปไอคอนตรงกลางแบบ Glassmorphic Floating Disc */
+.welcome-graphic-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0;
+  position: relative;
+}
+
+.welcome-avatar-disc {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #FFFFFF 0%, #F8FAFC 70%, #F1F5F9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow:
+    0 16px 36px -4px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(238, 82, 83, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 2px 6px rgba(255, 255, 255, 0.9);
+  animation: gentleFloat 4s ease-in-out infinite alternate;
+}
+
+@keyframes gentleFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-7px); }
+}
+
+.welcome-avatar-glow {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.2) 0%, rgba(255, 107, 107, 0) 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.welcome-icon-people {
+  width: 124px;
+  height: 98px;
+  display: block;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+}
+
+/* ส่วนปุ่มกดด้านล่าง */
+.welcome-actions-area {
+  width: 100%;
+  max-width: 295px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-bottom: 6px;
+}
+
+.btn-welcome-solid {
+  background: linear-gradient(135deg, #FF6565 0%, #EE5253 45%, #E63946 100%);
+  color: #FFFFFF;
+  border: none;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  height: 52px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 24px -2px rgba(230, 57, 70, 0.4), 0 2px 6px rgba(0, 0, 0, 0.04);
+  text-decoration: none;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-welcome-solid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.btn-welcome-solid:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -2px rgba(230, 57, 70, 0.48), 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.btn-welcome-solid:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.3);
+}
+
+.btn-welcome-solid .btn-icon-arrow {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.btn-welcome-solid:hover .btn-icon-arrow {
+  transform: translateX(4px);
+}
+
+.btn-welcome-outline {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #E63946;
+  border: 1.8px solid #EE5253;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  height: 52px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  text-decoration: none;
+  width: 100%;
+}
+
+.btn-welcome-outline:hover {
+  background: #FFF2F4;
+  border-color: #E63946;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(238, 82, 83, 0.16);
+}
+
+.btn-welcome-outline:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* กล่องคำอธิบายด้านล่างตรงตามป้ายข้อความในภาพ (1. หน้าเริ่มต้นระบบ...) */
+.screen-wireframe-badge {
+  background: #F4F3FB;
+  border: 1.5px solid #DCD9EC;
+  border-radius: 26px;
+  padding: 14px 22px;
+  margin: 18px auto 32px auto;
+  max-width: 320px;
+  text-align: left;
+  font-size: 13.5px;
+  color: #1E293B;
+  line-height: 1.55;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.screen-wireframe-badge strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 4px;
+}
+
+.screen-wireframe-badge p {
+  margin: 0;
+  color: #334155;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   หน้าจอ 2: สมัครสมาชิก (Screen 2: Register Screen) ตามภาพที่ผู้ใช้กำหนด
+   ========================================================================== */
+.screen-register-custom {
+  position: relative;
+  overflow: hidden;
+  background-color: #FFFFFF;
+  padding: 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 700px;
+  flex: 1;
+}
+
+.screen-register-custom.active {
+  display: flex;
+}
+
+/* ส่วนหัวด้านบนสีแดงสดใสทรงคลื่นโค้งมิติเงา (Vibrant Sunset Curved Header) */
+.reg-header-wrapper {
+  position: relative;
+  width: 100%;
+  height: 135px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.reg-header-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.reg-header-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 30px 22px 0 22px;
+  gap: 14px;
+}
+
+.reg-back-btn {
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.reg-back-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+  transform: translateX(-2px);
+}
+
+.reg-back-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.reg-header-title {
+  color: #FFFFFF;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* ส่วนรูปอัปโหลดโปรไฟล์ (Avatar Floating Disc with Vibrant Glow) */
+.reg-avatar-area {
+  display: flex;
+  justify-content: center;
+  margin-top: -34px;
+  position: relative;
+  z-index: 5;
+}
+
+.reg-avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #FFFFFF 0%, #F8FAFC 70%, #F1F5F9 100%);
+  border: 3.5px solid #FFFFFF;
+  box-shadow:
+    0 12px 28px -4px rgba(255, 71, 87, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  overflow: visible;
+}
+
+.reg-avatar-circle:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 16px 32px -4px rgba(255, 71, 87, 0.3),
+    0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.reg-avatar-ambient-glow {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.reg-avatar-img-preview {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: none;
+  position: relative;
+  z-index: 1;
+}
+
+.reg-avatar-icon {
+  width: 50px;
+  height: 50px;
+  fill: #94A3B8;
+  position: relative;
+  z-index: 1;
+}
+
+.reg-avatar-plus-badge {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #FF6565 0%, #EE5253 100%);
+  border: 2.5px solid #FFFFFF;
+  border-radius: 50%;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(238, 82, 83, 0.45);
+  z-index: 2;
+  transition: transform 0.2s ease;
+}
+
+.reg-avatar-circle:hover .reg-avatar-plus-badge {
+  transform: scale(1.1);
+}
+
+.reg-avatar-plus-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ส่วนฟอร์มกรอกข้อมูล 5 ช่องทรง Pill พรีเมียม */
+.reg-form-body {
+  position: relative;
+  z-index: 4;
+  padding: 16px 26px 20px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  animation: regFormEntrance 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes regFormEntrance {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reg-input-group {
+  position: relative;
+  width: 100%;
+}
+
+.reg-input-icon {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94A3B8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: color 0.2s ease;
+  z-index: 2;
+}
+
+.reg-input-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.reg-input-pill {
+  width: 100%;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1.5px solid #E2E8F0;
+  background-color: #FFFFFF;
+  padding: 0 20px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0F172A;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.reg-input-pill.has-left-icon {
+  padding-left: 45px;
+}
+
+.reg-input-group:focus-within .reg-input-icon {
+  color: #FF4757;
+}
+
+.reg-input-pill::placeholder {
+  color: #94A3B8;
+  font-weight: 400;
+}
+
+.reg-input-pill:focus {
+  border-color: #FF5E62;
+  background-color: #FFFFFF;
+  box-shadow:
+    0 0 0 4px rgba(255, 94, 98, 0.16),
+    0 4px 12px rgba(255, 94, 98, 0.06);
+}
+
+.reg-input-pill.has-toggle {
+  padding-right: 48px;
+}
+
+.reg-input-pill.input-error {
+  border-color: #DC2626;
+  background-color: #FFF9F9;
+}
+
+/* ปุ่มเปิด/ปิดตาดูรหัสผ่าน */
+.reg-pw-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: color 0.15s ease, transform 0.15s ease;
+  z-index: 2;
+}
+
+.reg-pw-toggle:hover {
+  color: #FF4757;
+  transform: translateY(-50%) scale(1.08);
+}
+
+.reg-pw-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ข้อความแสดงข้อผิดพลาดใต้ช่องกรอก */
+.reg-error-text {
+  font-size: 11px;
+  color: #DC2626;
+  margin-top: 3px;
+  margin-left: 16px;
+  display: none;
+  font-weight: 500;
+}
+
+.reg-error-text.visible {
+  display: block;
+}
+
+/* ปุ่มสมัครสมาชิกทรง Pill สดใสพรีเมียม */
+.btn-reg-submit {
+  width: 100%;
+  height: 50px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #FF6565 0%, #FF4757 45%, #EE5253 100%);
+  color: #FFFFFF;
+  border: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px -2px rgba(255, 71, 87, 0.42), 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-reg-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 100%);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.btn-reg-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -2px rgba(255, 71, 87, 0.48), 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.btn-reg-submit:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-reg-submit .btn-arrow-icon {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.btn-reg-submit:hover .btn-arrow-icon {
+  transform: translateX(4px);
+}
+
+/* ลิงก์ด้านล่าง: มีบัญชีอยู่แล้ว? เข้าสู่ระบบ */
+.reg-login-link-row {
+  text-align: center;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+  position: relative;
+  z-index: 5;
+}
+
+.reg-login-link-row a {
+  color: #FF4757;
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: all 0.15s ease;
+}
+
+.reg-login-link-row a:hover {
+  color: #D63031;
+  text-decoration: underline;
+}
+
+/* คลื่นพื้นหลังตกแต่งด้านล่างพรีเมียม */
+.reg-bottom-decor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 85px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.reg-bottom-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   หน้าจอ 3: เข้าสู่ระบบ (Screen 3: Login Screen) ตามภาพที่ผู้ใช้กำหนด
+   ========================================================================== */
+.screen-login-custom {
+  position: relative;
+  overflow: hidden;
+  background-color: #FFFFFF;
+  padding: 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 700px;
+  flex: 1;
+}
+
+.screen-login-custom.active {
+  display: flex;
+}
+
+/* คลื่นตกแต่งด้านบน */
+.login-top-decor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-top-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ปุ่มย้อนกลับ Frosted Glass สวยงาม */
+.login-back-btn {
+  position: absolute;
+  top: 28px;
+  left: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: #EE5253;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 10;
+}
+
+.login-back-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateX(-2px);
+  box-shadow: 0 6px 16px rgba(238, 82, 83, 0.2);
+}
+
+.login-back-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* เนื้อหาหลักตรงกลาง */
+.login-content-wrapper {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 325px;
+  margin: 0 auto;
+  padding: 42px 22px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  animation: loginEntrance 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes loginEntrance {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* มงกุฎสีทองลอยตัว (Golden Crown with Ambient Glow) */
+.login-crown-area {
+  position: relative;
+  width: 90px;
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.login-crown-glow {
+  position: absolute;
+  width: 110px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.35) 0%, rgba(245, 158, 11, 0) 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-crown-svg {
+  width: 82px;
+  height: 66px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 6px 14px rgba(217, 119, 6, 0.35));
+  animation: crownFloat 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes crownFloat {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(1.5deg); }
+  100% { transform: translateY(-7px) rotate(-1.5deg); }
+}
+
+/* ส่วนหัวข้อ: ระบบสมัครสมาชิก ชมรม */
+.login-header-area {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.login-title-main {
+  font-size: 21px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
+}
+
+.login-title-sub {
+  font-size: 28px;
+  font-weight: 800;
+  color: #EE5253;
+  margin: 2px 0 0 0;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+/* แบบฟอร์ม 2 ช่องทรง Pill ตามรูป */
+.login-form-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-input-group {
+  position: relative;
+  width: 100%;
+}
+
+.login-input-icon {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94A3B8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: color 0.2s ease;
+  z-index: 2;
+}
+
+.login-input-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.login-input-pill {
+  width: 100%;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1.5px solid #E2E8F0;
+  background-color: #FFFFFF;
+  padding: 0 45px 0 45px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0F172A;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.login-input-group:focus-within .login-input-icon {
+  color: #FF4757;
+}
+
+.login-input-pill::placeholder {
+  color: #94A3B8;
+  font-weight: 400;
+}
+
+.login-input-pill:focus {
+  border-color: #FF5E62;
+  background-color: #FFFFFF;
+  box-shadow:
+    0 0 0 4px rgba(255, 94, 98, 0.16),
+    0 4px 12px rgba(255, 94, 98, 0.06);
+}
+
+.login-input-pill.input-error {
+  border-color: #DC2626;
+  background-color: #FFF9F9;
+}
+
+.login-input-action-btn,
+.login-pw-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: color 0.15s ease, transform 0.15s ease;
+  z-index: 2;
+}
+
+.login-input-action-btn:hover,
+.login-pw-toggle:hover {
+  color: #FF4757;
+  transform: translateY(-50%) scale(1.08);
+}
+
+.login-input-action-btn svg,
+.login-pw-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.login-error-text {
+  font-size: 11px;
+  color: #DC2626;
+  margin-top: 3px;
+  margin-left: 16px;
+  display: none;
+  font-weight: 500;
+}
+
+.login-error-text.visible {
+  display: block;
+}
+
+/* ปุ่มเข้าสู่ระบบสีแดงสดใสทรง Pill */
+.btn-login-submit {
+  width: 100%;
+  height: 50px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #FF6565 0%, #FF4757 45%, #EE5253 100%);
+  color: #FFFFFF;
+  border: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px -2px rgba(255, 71, 87, 0.42), 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-login-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 100%);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.btn-login-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -2px rgba(255, 71, 87, 0.48), 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.btn-login-submit:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-login-submit .btn-arrow-icon {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.btn-login-submit:hover .btn-arrow-icon {
+  transform: translateX(4px);
+}
+
+/* ลิงก์: ลืมรหัสผ่าน? */
+.login-forgot-row {
+  text-align: center;
+  margin-top: 4px;
+}
+
+.login-forgot-link {
+  color: #EE5253;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.login-forgot-link:hover {
+  color: #D63031;
+  text-decoration: underline;
+}
+
+/* เส้นคั่น: หรือ */
+.login-divider-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 10px 0 6px 0;
+  gap: 12px;
+}
+
+.login-divider-line {
+  flex: 1;
+  height: 1px;
+  background-color: #E2E8F0;
+}
+
+.login-divider-text {
+  font-size: 12px;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+/* ปุ่มเข้าสู่ระบบด้วย Google */
+.btn-google-login {
+  width: 100%;
+  height: 48px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-google-login:hover {
+  background-color: #F8FAFC;
+  border-color: #CBD5E1;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.btn-google-login:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.google-logo-svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* แถบชิปทดสอบบัญชีด่วนสำหรับผู้ประเมินระบบ */
+.login-quick-demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-demo-chip {
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  padding: 5px 10px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.btn-demo-chip:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+  transform: translateY(-1px);
+}
+
+.btn-demo-chip.admin {
+  background: #FEF3C7;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.btn-demo-chip.admin:hover {
+  background: #FDE68A;
+  color: #78350F;
+}
+
+.btn-demo-chip.register {
+  background: #FFF1F2;
+  border-color: #FECDD3;
+  color: #E11D48;
+}
+
+.btn-demo-chip.register:hover {
+  background: #FECDD3;
+  color: #BE123C;
+}
+
+/* คลื่นตกแต่งด้านล่าง */
+.login-bottom-decor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 85px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-bottom-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   หน้าจอ 4: หน้าหลักของระบบ (Screen 4: Home Screen) ตามภาพที่ผู้ใช้กำหนด
+   ========================================================================== */
+.screen-home-custom {
+  position: relative;
+  overflow-x: hidden;
+  background-color: #F8FAFC;
+  padding: 0 0 80px 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 700px;
+  flex: 1;
+}
+
+.screen-home-custom.active {
+  display: flex;
+}
+
+/* ส่วนหัวด้านบนพร้อมคลื่นสีแดง */
+.home-header-area {
+  position: relative;
+  width: 100%;
+  height: 90px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.home-header-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.home-header-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 20px 0 18px;
+}
+
+.home-hamburger-btn {
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.home-hamburger-btn:hover {
+  transform: scale(1.1);
+  opacity: 0.9;
+}
+
+.home-hamburger-btn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.home-notif-btn {
+  background: #F1F5F9;
+  border: none;
+  color: #1E293B;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  position: relative;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.home-notif-btn:hover {
+  background: #E2E8F0;
+  transform: translateY(-1px);
+}
+
+.home-notif-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.home-notif-badge-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #EE5253;
+  border: 2px solid #FFFFFF;
+}
+
+/* พื้นที่เลื่อนเนื้อหาหน้าหลัก */
+.home-scroll-body {
+  padding: 14px 18px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 1. แบนเนอร์ภาพหลัก (Hero Featured Banner) */
+.home-hero-banner {
+  width: 100%;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 50%, #C7D2FE 100%);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hero-banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: 65%;
+}
+
+.hero-banner-tag {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  color: #4F46E5;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  margin-bottom: 6px;
+}
+
+.hero-banner-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1E1B4B;
+  margin: 0 0 4px 0;
+  line-height: 1.25;
+}
+
+.hero-banner-sub {
+  font-size: 12px;
+  color: #4338CA;
+  margin: 0 0 12px 0;
+  line-height: 1.35;
+}
+
+.hero-banner-cta {
+  background: linear-gradient(135deg, #FF6565 0%, #EE5253 100%);
+  color: #FFFFFF;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(238, 82, 83, 0.35);
+  transition: all 0.2s ease;
+}
+
+.hero-banner-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(238, 82, 83, 0.45);
+}
+
+.hero-banner-cta svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hero-banner-art {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 135px;
+  height: 95px;
+  pointer-events: none;
+}
+
+.hero-landscape-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* หัวข้อหมวดหมู่ */
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+}
+
+.home-see-all-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: #EE5253;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.home-see-all-link:hover {
+  color: #D63031;
+  text-decoration: underline;
+}
+
+/* ตารางชมรมยอดนิยม 3 ช่องตามรูป */
+.home-popular-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.popular-club-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px 8px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid #F1F5F9;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.popular-club-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  border-color: #FED7AA;
+}
+
+.popular-icon-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+.popular-icon-circle.bg-yellow {
+  background: #FEF3C7;
+}
+
+.popular-icon-circle.bg-blue {
+  background: #DBEAFE;
+}
+
+.popular-icon-circle.bg-purple {
+  background: #EDE9FE;
+}
+
+.popular-icon-circle svg {
+  width: 26px;
+  height: 26px;
+}
+
+.popular-card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1E293B;
+  text-align: center;
+}
+
+/* รายการกิจกรรมล่าสุด */
+.home-activities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activity-horizontal-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #F1F5F9;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.activity-horizontal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+  border-color: #E2E8F0;
+}
+
+.activity-card-thumb {
+  width: 60px;
+  height: 50px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.activity-thumb-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.activity-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-badge-club {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4F46E5;
+  background: #EEF2FF;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  margin-bottom: 3px;
+}
+
+.activity-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0 0 3px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.activity-meta {
+  font-size: 12px;
+  color: #64748B;
+  margin: 0;
+}
+
+/* ==========================================================================
+   หน้าจอ 5: หน้ารายการชมรม (Screen 5: Club List Screen) ตามภาพที่ผู้ใช้กำหนด
+   ========================================================================== */
+.screen-club-list-custom {
+  position: relative;
+  overflow-x: hidden;
+  background-color: #F8FAFC;
+  padding: 0 0 80px 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 700px;
+  flex: 1;
+}
+
+.screen-club-list-custom.active {
+  display: flex;
+}
+
+/* ส่วนหัวด้านบนพร้อมคลื่นสีแดง */
+.club-list-header-area {
+  position: relative;
+  width: 100%;
+  height: 85px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.club-list-header-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.club-list-header-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px 0 18px;
+  height: 100%;
+}
+
+.club-back-btn {
+  position: absolute;
+  left: 14px;
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  z-index: 3;
+}
+
+.club-back-btn:hover {
+  transform: translateX(-2px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.club-back-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.club-list-header-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+  text-align: center;
+  letter-spacing: -0.2px;
+}
+
+/* ส่วนช่องค้นหาทรง Pill ตามรูป */
+.club-list-search-wrapper {
+  padding: 12px 18px 6px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.club-search-pill-box {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.club-search-icon {
+  position: absolute;
+  left: 16px;
+  width: 19px;
+  height: 19px;
+  color: #94A3B8;
+  pointer-events: none;
+}
+
+.club-search-input {
+  width: 100%;
+  height: 46px;
+  border-radius: 9999px;
+  border: 1.5px solid #E2E8F0;
+  background-color: #F8FAFC;
+  padding: 0 20px 0 46px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0F172A;
+  outline: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.club-search-input:focus {
+  border-color: #EE5253;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(238, 82, 83, 0.15);
+}
+
+.club-search-input::placeholder {
+  color: #94A3B8;
+}
+
+/* รายการการ์ดชมรมแบบ Stacked Cards แนวนอน */
+.club-cards-vertical-list {
+  padding: 14px 18px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.custom-club-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #F1F5F9;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.custom-club-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  border-color: #E2E8F0;
+}
+
+/* ภาพ Thumbnail ทางซ้าย */
+.custom-club-thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+.thumb-art-box {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-mountain-svg {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.thumb-club-emoji {
+  position: relative;
+  z-index: 2;
+  font-size: 32px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* ข้อมูลชมรมทางขวา */
+.custom-club-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.custom-club-category {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6366F1;
+  background: #EEF2FF;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  width: fit-content;
+}
+
+.custom-club-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-club-desc {
+  font-size: 12px;
+  color: #64748B;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.custom-club-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.custom-club-quota {
+  font-size: 11px;
+  color: #64748B;
+  font-weight: 500;
+}
+
+/* ปุ่มแดง Pill ดูรายละเอียด ตามรูป */
+.btn-club-view-pill {
+  background: linear-gradient(135deg, #FF6565 0%, #EE5253 100%);
+  color: #FFFFFF;
+  border: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(238, 82, 83, 0.35);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-club-view-pill:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 5px 14px rgba(238, 82, 83, 0.45);
+}
+
+.btn-club-view-pill:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* อัปเดตสี Active ของแถบ Navigation ด้านล่างเป็นสีส้มแดงสดใส */
+.nav-item.active {
+  color: #EE5253 !important;
+}
+
+.nav-item.active svg {
+  color: #EE5253 !important;
+  fill: currentColor;
+}
+
+/* ==========================================================================
+   หน้าจอ 6: หน้ารายละเอียดชมรม (Screen 6: Club Detail) ตามภาพที่ผู้ใช้กำหนด
+   ========================================================================== */
+.screen-club-detail-custom {
+  position: relative;
+  overflow-x: hidden;
+  background-color: #F8FAFC;
+  padding: 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 720px;
+  flex: 1;
+}
+
+.screen-club-detail-custom.active {
+  display: flex;
+}
+
+/* ส่วนหัวด้านบนพร้อมคลื่นสีแดงและปุ่มย้อนกลับ */
+.detail-header-area {
+  position: relative;
+  width: 100%;
+  height: 75px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.detail-header-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.detail-header-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 20px 18px 0 16px;
+}
+
+.detail-back-btn {
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.detail-back-btn:hover {
+  transform: translateX(-2px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.detail-back-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* เนื้อหาที่เลื่อนได้ */
+.detail-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 18px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* แบนเนอร์ภาพหลัก (Hero Landscape) ทรงมนสวยงาม */
+.detail-hero-card {
+  width: 100%;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.12);
+  border: 1px solid #E2E8F0;
+  position: relative;
+}
+
+.detail-hero-art-box {
+  width: 100%;
+  height: 160px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-hero-mountain-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.detail-hero-club-icon {
+  position: relative;
+  z-index: 3;
+  font-size: 52px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+}
+
+/* ชื่อชมรมและสโลแกน */
+.detail-title-wrapper {
+  padding: 2px 4px;
+}
+
+.detail-club-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.detail-club-tagline {
+  font-size: 13px;
+  color: #64748B;
+  margin: 4px 0 0 0;
+  font-weight: 500;
+}
+
+/* การ์ดข้อมูลสมาชิก คุณสมบัติ ช่วงเวลารับสมัคร */
+.detail-info-block-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid #F1F5F9;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.detail-info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.detail-info-label {
+  color: #64748B;
+  font-weight: 500;
+  min-width: 120px;
+  flex-shrink: 0;
+}
+
+.detail-info-value {
+  color: #0F172A;
+  font-weight: 600;
+}
+
+/* ส่วนรายละเอียดชมรม */
+.detail-section-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+  padding-left: 2px;
+}
+
+.detail-desc-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 16px;
+  border: 1px solid #F1F5F9;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.detail-desc-text {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+.detail-activities-wrapper {
+  border-top: 1px solid #F1F5F9;
+  padding-top: 10px;
+}
+
+.detail-act-heading {
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  margin: 0 0 8px 0;
+}
+
+.detail-act-list {
+  padding-left: 20px;
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+/* แถบปุ่มล่างสุด: สมัครเข้าชมรม */
+.detail-bottom-bar {
+  padding: 12px 18px 24px 18px;
+  background: #FFFFFF;
+  border-top: 1px solid #F1F5F9;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.btn-detail-apply-pill {
+  width: 100%;
+  height: 48px;
+  background: linear-gradient(135deg, #FF6565 0%, #EE5253 50%, #E63946 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(238, 82, 83, 0.38);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-detail-apply-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(238, 82, 83, 0.48);
+}
+
+.btn-detail-apply-pill:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-detail-apply-pill:disabled {
+  background: #E2E8F0;
+  color: #94A3B8;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   หน้าจอ 7: หน้าฟอร์มสมัครเข้าชมรม (Screen 7: Application Form)
+   ========================================================================== */
+.screen-apply-form-custom {
+  position: relative;
+  overflow-x: hidden;
+  background-color: #FFFFFF;
+  padding: 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 720px;
+  flex: 1;
+}
+
+.screen-apply-form-custom.active {
+  display: flex;
+}
+
+/* ส่วนหัวด้านบนทรงคลื่นโค้ง */
+.apply-header-wrapper {
+  position: relative;
+  width: 100%;
+  height: 95px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.apply-header-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.apply-header-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px 0 18px;
+  height: 100%;
+}
+
+.apply-back-btn {
+  position: absolute;
+  left: 16px;
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  z-index: 3;
+}
+
+.apply-back-btn:hover {
+  transform: translateX(-2px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.apply-back-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.apply-header-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+  text-align: center;
+  letter-spacing: -0.2px;
+}
+
+/* ส่วนอวตารวงกลมพร้อมตรา + สีแดง */
+.apply-avatar-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 10px 0;
+  position: relative;
+  z-index: 2;
+}
+
+.apply-avatar-ambient-glow {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(238, 82, 83, 0.18) 0%, rgba(238, 82, 83, 0) 70%);
+  pointer-events: none;
+}
+
+.apply-avatar-circle {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  position: relative;
+}
+
+.apply-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.apply-avatar-user-svg {
+  width: 50px;
+  height: 50px;
+  fill: #94A3B8;
+}
+
+.apply-avatar-plus-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF6B6B 0%, #EE5253 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(238, 82, 83, 0.4);
+  border: 2px solid #FFFFFF;
+}
+
+.apply-avatar-plus-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.apply-club-badge-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #64748B;
+  margin: 6px 0 0 0;
+  text-align: center;
+}
+
+/* เนื้อหาฟอร์ม */
+.apply-form-body {
+  padding: 6px 24px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.apply-section-heading {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0 0 2px 0;
+}
+
+/* Input ทรง Pill พร้อมไอคอน */
+.apply-input-group {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.apply-input-icon {
+  position: absolute;
+  left: 18px;
+  top: 15px;
+  width: 18px;
+  height: 18px;
+  color: #94A3B8;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.apply-input-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.apply-input-pill {
+  width: 100%;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1.5px solid #E2E8F0;
+  background-color: #FFFFFF;
+  padding: 0 20px 0 48px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0F172A;
+  outline: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.apply-input-pill:focus {
+  border-color: #EE5253;
+  box-shadow: 0 0 0 3px rgba(238, 82, 83, 0.15);
+}
+
+.apply-input-pill::placeholder {
+  color: #94A3B8;
+}
+
+.apply-error-text {
+  font-size: 11px;
+  color: #EF4444;
+  margin-top: 3px;
+  padding-left: 18px;
+  display: none;
+}
+
+.apply-error-text.show,
+.apply-error-text.visible {
+  display: block;
+}
+
+/* ข้อมูลเสริม รหัส/ชั้น/เหตุผล */
+.apply-extra-details-box {
+  background: #F8FAFC;
+  border-radius: 16px;
+  padding: 12px 14px;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.apply-extra-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.extra-label {
+  color: #64748B;
+  font-weight: 600;
+  min-width: 100px;
+  flex-shrink: 0;
+}
+
+.extra-input {
+  flex: 1;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #0F172A;
+  outline: none;
+}
+
+.extra-input:focus {
+  border-color: #EE5253;
+}
+
+.extra-textarea {
+  width: 100%;
+  height: 54px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #0F172A;
+  outline: none;
+  resize: none;
+}
+
+.extra-textarea:focus {
+  border-color: #EE5253;
+}
+
+/* Checkbox ยอมรับเงื่อนไขการสมัคร */
+.apply-terms-row {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 2px 0;
+}
+
+.apply-terms-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.apply-terms-label input[type="checkbox"] {
+  display: none;
+}
+
+.apply-custom-checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.apply-custom-checkbox svg {
+  width: 14px;
+  height: 14px;
+  color: #FFFFFF;
+  display: none;
+}
+
+.apply-terms-label input[type="checkbox"]:checked + .apply-custom-checkbox {
+  background: #EE5253;
+  border-color: #EE5253;
+  box-shadow: 0 2px 6px rgba(238, 82, 83, 0.35);
+}
+
+.apply-terms-label input[type="checkbox"]:checked + .apply-custom-checkbox svg {
+  display: block;
+}
+
+.apply-terms-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+/* ปุ่มแดง Pill: ยืนยันการสมัคร */
+.btn-apply-submit-pill {
+  width: 100%;
+  height: 48px;
+  background: linear-gradient(135deg, #FF6565 0%, #EE5253 50%, #E63946 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(238, 82, 83, 0.38);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 4px;
+}
+
+.btn-apply-submit-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(238, 82, 83, 0.48);
+}
+
+.btn-apply-submit-pill:active {
+  transform: translateY(1px);
+}
+
+/* คลื่นตกแต่งด้านล่าง */
+.apply-bottom-decor {
+  position: relative;
+  width: 100%;
+  height: 75px;
+  margin-top: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.apply-bottom-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   หน้าจอ 8: หน้าตรวจสอบสถานะการสมัคร (Screen 8: Application Status)
+   ========================================================================== */
+.screen-status-custom {
+  position: relative;
+  overflow-x: hidden;
+  background-color: #FFFFFF;
+  padding: 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 720px;
+  flex: 1;
+}
+
+.screen-status-custom.active {
+  display: flex;
+}
+
+/* ส่วนหัวด้านบนทรงคลื่นสีแดง */
+.status-header-wrapper {
+  position: relative;
+  width: 100%;
+  height: 90px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.status-header-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.status-header-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px 0 18px;
+  height: 100%;
+}
+
+.status-back-btn {
+  position: absolute;
+  left: 16px;
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  z-index: 3;
+}
+
+.status-back-btn:hover {
+  transform: translateX(-2px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.status-back-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.status-header-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+  text-align: center;
+  letter-spacing: -0.2px;
+}
+
+/* เนื้อหาหลักตรงกลาง */
+.status-content-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 24px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ไอคอนวงกลมสีเขียวใหญ่พร้อมเครื่องหมายถูกสีขาว */
+.status-icon-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.status-icon-glow {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0) 70%);
+  pointer-events: none;
+}
+
+.status-green-circle {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  position: relative;
+  z-index: 2;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.status-green-circle:hover {
+  transform: scale(1.05);
+}
+
+.status-green-circle svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* ข้อความสมัครสำเร็จ */
+.status-message-box {
+  text-align: center;
+}
+
+.status-title-success {
+  font-size: 26px;
+  font-weight: 800;
+  color: #059669;
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+
+.status-sub-desc {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.5;
+  margin: 8px 0 0 0;
+  font-weight: 500;
+}
+
+/* แผนผังขั้นตอนสถานะแนวตั้ง (Vertical Stepper) */
+.status-stepper-card {
+  width: 100%;
+  max-width: 320px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 18px 24px 18px 32px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  border: 1px solid #F1F5F9;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+/* เส้นเชื่อมแนวตั้ง */
+.stepper-connecting-line {
+  position: absolute;
+  left: 47px;
+  top: 32px;
+  bottom: 32px;
+  width: 2px;
+  background: #F43F5E;
+  opacity: 0.35;
+  z-index: 1;
+}
+
+.stepper-item {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stepper-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+  flex-shrink: 0;
+  border: 2px solid #FFFFFF;
+}
+
+.stepper-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.stepper-badge.badge-pending {
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+}
+
+.stepper-badge.badge-rejected {
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);
+}
+
+.stepper-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stepper-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.stepper-time {
+  font-size: 11px;
+  color: #64748B;
+  font-weight: 500;
+}
+
+/* การ์ดรายละเอียดเพิ่มเติม */
+.status-extra-card {
+  width: 100%;
+  max-width: 320px;
+  background: #F8FAFC;
+  border-radius: 16px;
+  padding: 12px 16px;
+  border: 1px solid #E2E8F0;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* แถบปุ่มล่างสุด: "กลับหน้าหลัก" ทรง Pill */
+.status-bottom-bar {
+  padding: 14px 24px 28px 24px;
+  background: #FFFFFF;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.btn-status-home-pill {
+  width: 100%;
+  max-width: 320px;
+  height: 48px;
+  background: linear-gradient(135deg, #FF6565 0%, #EE5253 50%, #E63946 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(238, 82, 83, 0.38);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-status-home-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(238, 82, 83, 0.48);
+}
+
+.btn-status-home-pill:active {
+  transform: translateY(1px);
+}
+
+/* ==========================================================================
+   หน้าจอ Subpage โทนคลื่นแดง (Apply Confirm, Notifications, Profile)
+   และองค์ประกอบเสริม (Greeting Bar, Status History)
+   ========================================================================== */
+.home-greeting-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFFFF;
+  border: 1px solid #F1F5F9;
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.home-greeting-text {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13.5px;
+  color: #64748B;
+}
+
+.home-greeting-name {
+  color: #0F172A;
+  font-weight: 700;
+}
+
+.home-role-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: #E63946;
+  background: #FFF1F2;
+  border: 1px solid #FECDD3;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+/* ปรับ screen-status-custom ให้ไม่โดน bottom-nav บังปุ่มกลับหน้าหลัก */
+.screen-status-custom {
+  padding: 0 0 76px 0 !important;
+}
+
+.status-history-wrapper {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-history-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 4px;
+}
+
+.status-history-item {
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.status-history-item:hover {
+  border-color: #FDA4AF;
+  background: #FFFBFB;
+}
+
+.status-history-item.active {
+  border-color: #EE5253;
+  background: #FFF5F5;
+  box-shadow: 0 2px 10px rgba(238, 82, 83, 0.12);
+}
+
+.btn-withdraw-app {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  color: #DC2626;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-withdraw-app:hover {
+  background: #FEE2E2;
+}
+
+/* หน้าจอ Custom Subpage (Apply Confirm, Notifications, Profile) */
+.screen-custom-subpage {
+  position: relative;
+  overflow-x: hidden;
+  background-color: #F8FAFC;
+  padding: 0 0 84px 0 !important;
+  display: none;
+  flex-direction: column;
+  min-height: 700px;
+  flex: 1;
+}
+
+.screen-custom-subpage.active {
+  display: flex;
+}
+
+.custom-subpage-body {
+  flex: 1;
+  padding: 16px 18px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.confirm-summary-card {
+  border-radius: 18px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  margin-bottom: 0;
+}
+
+.confirm-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.confirm-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13.5px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #F1F5F9;
+}
+
+.confirm-detail-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.confirm-detail-row span {
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.confirm-detail-row strong,
+.confirm-detail-row > span:last-child {
+  text-align: right;
+  word-break: break-word;
+}
+
+/* แถบเครื่องมือหน้าแจ้งเตือน */
+.notif-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.btn-notif-read-all {
+  background: #FFFFFF;
+  border: 1px solid #FECDD3;
+  color: #E63946;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-notif-read-all:hover {
+  background: #FFF1F2;
+}
+
+.notif-card.unread {
+  background: #FFFBFB;
+  box-shadow: 0 4px 14px rgba(238, 82, 83, 0.09);
+}
+
+/* หน้าจอโปรไฟล์ */
+.profile-hero-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  border: 1px solid #F1F5F9;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.profile-avatar-ring {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+  border: 3px solid #EE5253;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #E63946;
+  box-shadow: 0 6px 16px rgba(238, 82, 83, 0.2);
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar-svg {
+  width: 44px;
+  height: 44px;
+}
+
+.profile-user-name {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 4px 0 0 0;
+}
+
+.profile-role-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #E63946;
+  background: #FFF1F2;
+  border: 1px solid #FECDD3;
+  padding: 3px 12px;
+  border-radius: 9999px;
+}
+
+.profile-card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.profile-card-header-row h4 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+}
+
+.btn-profile-edit-pill {
+  background: #FFF1F2;
+  color: #E63946;
+  border: 1px solid #FECDD3;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-profile-edit-pill:hover {
+  background: #FFE4E6;
+}
+
+.btn-profile-link-text {
+  background: none;
+  border: none;
+  color: #EE5253;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-clubs-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-profile-logout-pill {
+  width: 100%;
+  height: 46px;
+  border-radius: 9999px;
+  border: 1.5px solid #FECACA;
+  background: #FFFFFF;
+  color: #DC2626;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  transition: all 0.15s ease;
+}
+
+.btn-profile-logout-pill:hover {
+  background: #FEF2F2;
+  border-color: #EF4444;
+}
+
+/* กัน wireframe badge โดน bottom-nav บังเมื่อล็อกอินแล้ว */
+body.has-bottom-nav .screen-wireframe-badge {
+  margin-bottom: 88px;
+}
+

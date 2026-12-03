@@ -1,0 +1,188 @@
+/**
+ * responsive.css - รองรับหน้าจอทุกขนาด (Mobile-first, Tablet & Desktop)
+ * ออกแบบตาม NFR-01: รองรับโทรศัพท์ แท็บเล็ต และคอมพิวเตอร์
+ */
+
+/* ==========================================================================
+   แถบควบคุมการทดสอบการแสดงผลบน Desktop (Device View Switcher)
+   ช่วยให้ผู้ตรวจหรือผู้พัฒนาสามารถทดสอบทั้งมุมมอง Mobile Frame และ Full-width ได้
+   ========================================================================== */
+.view-mode-toolbar {
+  display: none;
+  background: #1E293B;
+  color: #F8FAFC;
+  padding: 8px 16px;
+  width: 100%;
+  font-size: 13px;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+}
+
+.view-mode-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.view-mode-btn {
+  background: #334155;
+  color: #FFF;
+  border: 1px solid #475569;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.view-mode-btn.active {
+  background: var(--primary-blue);
+  border-color: var(--primary-blue);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Media Queries สำหรับ Tablet และ Desktop (>= 768px)
+   ========================================================================== */
+@media screen and (min-width: 768px) {
+  body {
+    background-color: #E2E8F0;
+    padding: 0;
+  }
+
+  .view-mode-toolbar {
+    display: flex;
+  }
+
+  /* ค่าตั้งต้นบนจอใหญ่: แสดงเป็นกรอบ Mobile App เสมือนจริงตรงตามรูป */
+  body.mode-mobile .app-container {
+    max-width: 410px;
+    margin: 24px auto 30px auto;
+    border-radius: 46px;
+    box-shadow:
+      0 25px 70px rgba(0, 0, 0, 0.25),
+      0 0 0 10px #1E1E24,
+      0 0 0 12px #2B2C36,
+      -13px 135px 0 -10px #1E1E24,
+      -13px 195px 0 -10px #1E1E24,
+      13px 165px 0 -10px #1E1E24;
+    overflow: hidden;
+    min-height: 800px;
+    background-color: #FFFFFF;
+    position: relative;
+  }
+
+  /* รอยบากหน้าจอ (Phone Notch & Speaker) ตามภาพ */
+  body.mode-mobile .app-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 24px;
+    background-color: #1E1E24;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 1001;
+    pointer-events: none;
+  }
+
+  /* แถบลำโพงสนทนาตรงกลางรอยบาก */
+  body.mode-mobile .app-container::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 4px;
+    background-color: #383842;
+    border-radius: 4px;
+    z-index: 1002;
+    pointer-events: none;
+    box-shadow: 30px 0 0 -0.5px #2B2B38;
+  }
+
+  body.mode-mobile .app-header {
+    border-top-left-radius: 34px;
+    border-top-right-radius: 34px;
+    padding-top: 24px; /* เผื่อพื้นที่ใต้ notch */
+  }
+
+  body.mode-mobile .bottom-nav {
+    max-width: 410px;
+    border-bottom-left-radius: 34px;
+    border-bottom-right-radius: 34px;
+  }
+
+  /* โหมด Responsive ขยายเต็มจอสำหรับแท็บเล็ต/เดสก์ท็อป */
+  body.mode-responsive .app-container {
+    max-width: 900px;
+    margin: 16px auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    min-height: calc(100vh - 80px);
+  }
+
+  body.mode-responsive .bottom-nav {
+    max-width: 900px;
+  }
+
+  /* ปรับกริดรายการชมรมในโหมดจอใหญ่ */
+  body.mode-responsive .club-cards-grid,
+  body.mode-responsive .club-cards-vertical-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  body.mode-responsive .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  body.mode-responsive .stat-number {
+    font-size: 26px;
+  }
+}
+
+/* ==========================================================================
+   ตารางแสดงผลสำหรับจอใหญ่ (Desktop Table Views)
+   ========================================================================== */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin-top: 12px;
+  background: #FFF;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.data-table th {
+  background-color: #F8FAFC;
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.data-table tr:hover {
+  background-color: #F1F5F9;
+}
